@@ -4,9 +4,13 @@
     <meta charset='utf-8'>
     <meta name='viewport' content='width=device-width, initial-scale=1'>
     <title>Page Title</title>
-        <link rel='stylesheet' href='./styles/main-menu.css'>
-        <link rel='stylesheet' href='./styles/global.css'>
-        <link rel='stylesheet' href='./styles/canvas.css'>
+    <link rel='stylesheet' href='./styles/main-menu.css'>
+    <link rel='stylesheet' href='./styles/global.css'>
+    <link rel='stylesheet' href='./styles/canvas.css'>
+    <script defer src="./scripts/elements/Element.js"></script>
+    <script defer src="./scripts/elements/Obstacle.js"></script>
+    <script defer src="./scripts/elements/Player.js"></script>
+    <script defer src="./scripts/engine/game.js"></script>
 
 </head>
 <body>
@@ -14,7 +18,7 @@
         <canvas id="canvas" width="800" height="600" class="main-canvas"></canvas>
         <div id="main-menu" class="main-menu"> 
             <ul class = "nv-style">
-                <li><button>Play</button></li>
+                <li><button click="startGame">Play</button></li>
                 <li><button>Setting</button></li>
                 <li><button>Exit</button></li>
             </ul>
@@ -22,6 +26,5 @@
             <p> Projet realisé par ZLITNI Baha, BOUDEHANE Sélim, Senard Noé</p>
         </div>
     </div>
-
 </body>
 </html>

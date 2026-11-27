@@ -1,10 +1,10 @@
-class Elements{
-    constructor(x,y,img,w,h){
+class Element {
+    constructor(x,y,w,h,img){
         this.x=x;
         this.y=y;
-        this.images=img;
         this.width=w;
         this.height=h;
+        this.images=img;
     }
     setX(value){
         this.x=value
