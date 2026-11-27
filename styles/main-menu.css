@@ -10,6 +10,56 @@
     left: 0;
 }
 
-.nv-style li{
-    list-style-type: none;
+.nv-style {
+    z-index: 1;
+    width: 25%;
+    display: flex;
+    flex-direction: column;
+    row-gap: 20px;
+    border-radius: 8px;
 }
+
+
+.nv-style li button {
+    padding: 20px 0px;
+    width: 100%;
+    background-color: transparent;
+    color: black;
+    font-size: 24px;
+    background-color: rgb(0, 81, 255);
+    font-family: bits;
+    transition: transform .2s ease, box-shadow .2s ease;
+    border-radius: 8px;
+    
+
+}
+
+.nv-style li button:hover {
+    background-color: rgb(111, 0, 255);
+    color: white;
+    transform: translate(-3px,-3px);
+    box-shadow: 0 8px 20px rgba(111, 0, 255, .12);
+
+}
+
+.text{
+    position: absolute;
+    top: 93%;
+    font-family: bits;
+}
+
+.meteorite {
+    z-index: 0;
+    position: absolute;
+    top: 1%;
+    left: 1%;
+    width: 20%;
+    rotate: 170deg;
+}
+
+@font-face{
+  font-family: bits;
+  src : url(../polices/8-bit-hud.ttf);
+}
+
+

@@ -24,6 +24,7 @@ body {
 .central-container {
     aspect-ratio: 4/3;
     height: 100vh;
-    background-color: red;
+    background-color: purple;
     position: relative;
 }
+
