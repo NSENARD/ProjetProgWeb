@@ -1,4 +1,4 @@
-class Obstacle extends Elements{
+class Obstacle extends Element {
     constructor(){
         super(Elements);
     }
