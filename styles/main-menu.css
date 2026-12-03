@@ -26,19 +26,19 @@
     background-color: transparent;
     color: black;
     font-size: 24px;
-    background-color: rgb(0, 81, 255);
+    background-color: rgb(160, 1, 240);
     font-family: bits;
     transition: transform .2s ease, box-shadow .2s ease;
-    border-radius: 8px;
+    border-style:double;
+    border-width: 10px;
     
 
 }
 
 .nv-style li button:hover {
     background-color: rgb(111, 0, 255);
-    color: white;
-    transform: translate(-3px,-3px);
-    box-shadow: 0 8px 20px rgba(111, 0, 255, .12);
+    color: cadetblue;
+    border-color: cadetblue;
 
 }
 
@@ -46,20 +46,19 @@
     position: absolute;
     top: 93%;
     font-family: bits;
+    z-index: 1;
 }
 
-.meteorite {
-    z-index: 0;
+.fond {
+    z-index: 10;
     position: absolute;
-    top: 1%;
-    left: 1%;
-    width: 20%;
-    rotate: 170deg;
 }
+
+
 
 @font-face{
   font-family: bits;
-  src : url(../polices/8-bit-hud.ttf);
+  src : url(../Polices/ARCADE_N.TTF);
 }
 
 
