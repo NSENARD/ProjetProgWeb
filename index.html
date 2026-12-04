@@ -11,15 +11,22 @@
     <script defer src="./scripts/elements/Obstacle.js"></script>
     <script defer src="./scripts/elements/Player.js"></script>
     <script defer src="./scripts/engine/game.js"></script>
+    <script defer src="./son/musique.js"></script>
 
 </head>
 <body>
     <div class="central-container">
-        <img src = "./images/image_arcade_projet_web.png" class="image-derriere" alt = "">
+        <img src = "./images/image_deco/supernova_bis.jpg" class="image-derriere" alt = "">
+        <img src = "./images/image_deco/meteorite_3.png" class="meteorite" alt = "">
+        <img src = "./images/image_deco/meteorite_3.png" class="m1" alt = "">
+        <img src = "./images/image_deco/meteorite_3.png" class="m2" alt = "">
+        <img src = "./images/image_deco/meteorite_3.png" class="m3" alt = "">
+        <img src = "./images/image_deco/meteorite_3.png" class="m4" alt = "">
+        <audio id="musique" src="./son/Zoltan.mp3" loop></audio>   
         <canvas id="canvas" width="800" height="600" class="main-canvas"></canvas>
         <div id="main-menu" class="main-menu"> 
             <ul class = "nv-style">
-                <li><button>Play</button></li>
+                <li><button id = "play">Play</button></li>
                 <li><button>Settings</button></li>
                 <li><button>Exit</button></li>
             </ul>

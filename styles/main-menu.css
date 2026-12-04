@@ -11,7 +11,7 @@
 }
 
 .nv-style {
-    z-index: 1;
+    z-index: 3;
     width: 25%;
     display: flex;
     flex-direction: column;
@@ -52,6 +52,77 @@
 .fond {
     z-index: 10;
     position: absolute;
+}
+
+.image-derriere {
+  position: absolute;
+  width: 100%;
+  height: 108%;
+  z-index: 1;
+  filter: blur(10px)
+}
+
+.meteorite {
+    position: fixed;
+    top: 20%;
+    left: 0;
+    width: 60px;
+    z-index: 3;
+    animation: traverse 8s linear infinite;
+    filter: blur(10px);
+}
+
+.m1 { 
+    z-index: 3;
+    position: fixed;
+    top: 10%; 
+    width: 40px; 
+    animation-duration: 18s; 
+    animation : traverse 4s linear infinite;
+    filter: blur(10px);
+    animation-delay: -5s;
+    animation-direction: reverse;
+    
+}
+.m2 { 
+    filter: blur(10px);
+    z-index: 3;
+    position: fixed;
+    top: 50%; 
+    width: 70px; 
+    animation-duration: 25s; 
+    animation-delay: -8s; 
+    animation : traverse 10s linear infinite;
+}
+.m3 { 
+    filter: blur(10px);
+    z-index: 3;
+    position: fixed;
+    top: 75%; 
+    width: 50px; 
+    animation-duration: 14s; 
+    animation-delay: -3s; 
+    animation : traverse 7s linear infinite; 
+}
+.m4 { 
+    filter: blur(10px);
+    z-index: 3;
+    position: fixed;
+    top: 55%; 
+    width: 90px; 
+    animation-duration: 14s; 
+    animation-delay: -3s; 
+    animation : traverse 14s linear infinite; 
+    animation-direction: reverse;
+}
+
+@keyframes traverse {
+    from {
+        transform: translateX(-100px);
+    }
+    to {
+        transform: translateX(100vw);
+    }
 }
 
 
