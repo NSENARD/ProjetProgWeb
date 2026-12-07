@@ -5,9 +5,12 @@ class Game {
 
     static REFERENCE_PLAYER_WIDTH = 40;
     static REFERENCE_PLAYER_HEIGHT = 40;
+    static REFERENCE_OBSTACLE_WIDTH=60
+    static REFERENCE_OBSTACLE_HEIGHT=60
 
     static DEFAULT_PLAYER_VELOCITY = 10;
     static DEFAULT_PLAYER_SKIN = "/skins/player/skin1.png";
+    static DEFAULT_FALLING_VELOCITY=3
     static DEFAULT_HOTKEYS = {
         moveUp: "ArrowUp",
         moveDown: "ArrowDown",
@@ -34,7 +37,9 @@ class Game {
         this.player = Game.createDefaultPlayer();
         this.obstacles = [];
         this.isRunning = false;
-        this.keysPressed = {}
+        this.keysPressed = {};
+        this.time=0;
+        this.meteoriteFrequency=120;
     }
 
     createObstacle(x, y, width, height, img) {
@@ -56,6 +61,13 @@ class Game {
 
     update() {
         // Update game state
+        this.time+=1;
+        if(this.time%this.meteoriteFrequency==0){
+            this.createObstacle(REFERENCE_WIDTH*Math.random(),0,REFERENCE_OBSTACLE_WIDTH,REFERENCE_OBSTACLE_HEIGHT);
+        }
+        for (obstacle in this.obstacles){
+            obstacle.setY(obstacle.getY()-DEFAULT_FALLING_VELOCITY);
+        }
         for (let key in this.keysPressed) {
             if (this.keysPressed[key]) {
                 const movement = [0, 0];
