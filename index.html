@@ -7,33 +7,35 @@
     <link rel='stylesheet' href='./styles/main-menu.css'>
     <link rel='stylesheet' href='./styles/global.css'>
     <link rel='stylesheet' href='./styles/canvas.css'>
+
     <script defer src="./scripts/elements/Element.js"></script>
     <script defer src="./scripts/elements/Obstacle.js"></script>
     <script defer src="./scripts/elements/Player.js"></script>
     <script defer src="./scripts/engine/game.js"></script>
     <script defer src="./son/musique.js"></script>
 
+    <script defer src="./scripts/menus/main-menu.js"></script>
+
 </head>
 <body>
     <div class="central-container">
         <img src = "./images/image_deco/supernova_bis.jpg" class="image-derriere" alt = "">
-        <img src = "./images/sprite_0.png" class="meteorite" alt = "">
-        <img src = "./images/sprite_0.png" class="m1" alt = "">
+        <!-- <img src = "./images/sprite_0.png" class="meteorite" alt = "">
+        <img src = "./images/sprite_0.png class="m1" alt = "">
         <img src = "./images/sprite_0.png" class="m2" alt = "">
         <img src = "./images/sprite_0.png" class="m3" alt = "">
-        <img src = "./images/sprite_0.png" class="m4" alt = "">
-        <img src = "./images/sprite_0.png" class="m5" alt = "">
-        <img src = "./images/sprite_0.png" class="m6" alt = "">
+        <img src = "./images/sprite_0.png" class="m4" alt = ""> -->
         <audio id="musique" src="./son/Zoltan.mp3" loop></audio>   
-        <canvas id="canvas" width="800" height="600" class="main-canvas"></canvas>
+        <canvas id="main-canvas" width="800" height="600" class="main-canvas"></canvas>
         <div id="main-menu" class="main-menu"> 
+            <img src = "./images/backgrounds/main-menu/background.jpg" class="background-image" alt="">
             <ul class = "nv-style">
-                <li><button id = "play">Play</button></li>
-                <li><button>Settings</button></li>
-                <li><button>Exit</button></li>
+                <li><button id="main-menu.play-button">Play</button></li>
+                <li><button id="main-menu.settings-button">Settings</button></li>
+                <li><button id="main-menu.exit-button">Exit</button></li>
             </ul>
 
-            <p class = "text"> Projet realise par ZLITNI Baha, BOUDEHANE Selim, Senard Noe</p>
+            <p class="subtitle"> Projet realise par ZLITNI Baha, BOUDEHANE Selim, Senard Noe</p>
         </div>
     </div>
 </body>
