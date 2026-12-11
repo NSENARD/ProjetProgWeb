@@ -26,7 +26,8 @@ body {
 .central-container {
     aspect-ratio: 4/3;
     height: 100vh;
-    background-color: rgb(125, 3, 125);
+    background-color: rgb(8, 7, 5);
     position: relative;
+    overflow: hidden;
 }
 
