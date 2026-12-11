@@ -56,88 +56,92 @@
 }
 
 .background-image {
-  position: absolute;
-  width: 100%;
-  height: 108%;
-  z-index: 1;
-}
-
-.m1 {
-    filter: blur(10px);
-    z-index: 3;
+    z-index: 0;
     position: absolute;
-    top: 10%; 
-    width: 100px; 
-    animation-duration: 14s; 
-    animation-delay: -3s; 
-    animation : diagonale2 5s linear infinite; 
-    rotate: -45deg; 
-}
-
-.m2 {
+    width: 100%;
+    height: 100%;
     filter: blur(10px);
-    z-index: 3;
+}
+
+.settings-menu {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
     position: absolute;
-    top: 10%; 
-    width: 50px; 
-    animation-duration: 3s; 
-    animation-delay: -3s; 
-    animation : diagonale3 3s linear infinite;
-    rotate: 55deg;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    font-family: bits;
 }
 
-.m3 {
-    filter: blur(10px);
-    z-index: 3;
+.settings-menu-back-button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 18px;
+    background-color: rgb(160, 1, 240);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    top: 90%;
     position: absolute;
-    top: 10%; 
-    width: 50px; 
-    animation-duration: 3s; 
-    animation-delay: -3s; 
-    animation : diagonale4 2s linear infinite;
-    rotate: -75deg;
+    border-style:groove;
+    border-color: rgb(196, 3, 231);
 }
 
-.m6 { 
-    filter: blur(10px);
-    z-index: 3;
-    position: absolute;
-    top: 10%; 
-    width: 140px; 
-    animation-duration: 14s; 
-    animation-delay: -3s; 
-    animation : diagonale 10s linear infinite; 
-    rotate: 47deg;
+.difficulty-option {
+    margin-top: 20px;
+    padding: 10px;
+    font-size: 14px;
+    background-color: rgb(131, 3, 141);
+    color: rgb(255, 255, 255);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    border-style:double;
+    border-color: rgb(160, 1, 240);
+}
+.difficulty-option:hover {
+    background-color: rgb(111, 0, 255);
+    color: cadetblue;
+    border-color: cadetblue;
 }
 
+.class-test {
+    display: flex;
+    gap: 10px; 
 
-@keyframes chute {
-  from { left: -11% ; top : -11% ; }
-  to   { left : 100% ; top : 110% ;  }
 }
 
-@keyframes diagonale {
-  from { left: 105%;  top: -10%;  }   
-  to   { left: -15%;  top: 110%; }   
+.class-hot-keys {
+    margin-top: 20px;
+    padding: 10px;
+    font-size: 14px;
+    background-color: rgb(131, 3, 141);
+    color: rgb(255, 255, 255);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    border-style:double;
+    border-color: rgb(160, 1, 240);
 }
 
-@keyframes diagonale2 {
-    from { left: -15% ; top: -10%}
-    to {left: 50% ; top: 110% }
+#hot-keys-menu{
+    display: grid;
+    grid: repeat(2, 60px) / auto-flow 80px;
 }
 
-@keyframes diagonale3{
-    from {right: -15% ; top: 50%}
-    to {right: 110% ; top: 110%}
+#hot-keys-menu > div {
+  background-color: #8ca0ff;
+  width: 50px;
+  height: 50px;
 }
-
-@keyframes diagonale4{
-    from {left: -15% ; top: 75%}
-    to {left: 110% ; top: 110%}
-}
-
-
-
 
 @font-face{
   font-family: bits;
