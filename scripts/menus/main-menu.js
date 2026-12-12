@@ -49,3 +49,7 @@ document.querySelectorAll(".hot-keys-menu-buttons").forEach(input => {
         touches[input.id] = e.code; 
     });
 });
+
+exitButton.addEventListener("click", () => {
+    window.close();
+})
