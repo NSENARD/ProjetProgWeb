@@ -1,81 +1,187 @@
 <!DOCTYPE html>
-<html lang='en'>
+<html lang="en">
 <head>
-    <meta charset='utf-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1'>
-    <title>Page Title</title>
-    <link rel='stylesheet' href='./styles/main-menu.css'>
-    <link rel='stylesheet' href='./styles/global.css'>
-    <link rel='stylesheet' href='./styles/canvas.css'>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="./styles/global.css" />
+    <link rel="stylesheet" href="./styles/game.css" />
+    <link rel="stylesheet" href="./styles/main-menu.css" />
+    <link rel="stylesheet" href="./styles/hud.css" />
 
-    <script defer src="./scripts/elements/Element.js"></script>
-    <script defer src="./scripts/elements/Obstacle.js"></script>
-    <script defer src="./scripts/elements/Player.js"></script>
-    <script defer src="./scripts/engine/game.js"></script>
-    <script defer src="./son/musique.js"></script>
-
-    <script defer src="./scripts/menus/main-menu.js"></script>
-
+    <title>Arcade Game</title>
 </head>
 <body>
     <div class="central-container">
-        <!-- <img src = "./images/sprite_0.png" class="meteorite" alt = "">
-        <img src = "./images/sprite_0.png class="m1" alt = "">
-        <img src = "./images/sprite_0.png" class="m2" alt = "">
-        <img src = "./images/sprite_0.png" class="m3" alt = "">
-        <img src = "./images/sprite_0.png" class="m4" alt = ""> -->
-        <img src = "./images/backgrounds/main-menu/background.jpg" class="background-image" alt="">
-        <audio id="musique" src="./son/Zoltan.mp3" loop></audio>   
-        <canvas id="main-canvas" width="800" height="600" class="main-canvas"></canvas>
-        <div id="main-menu" class="main-menu"> 
-            <ul class = "nv-style">
+        <div id="main-menu" class="main-menu">
+            <img src="./assets/images/backgrounds/main-menu/background.jpg" class="background-image" alt="">
+            <ul class="nv-style">
                 <li><button id="main-menu.play-button">Play</button></li>
                 <li><button id="main-menu.settings-button">Settings</button></li>
                 <li><button id="main-menu.exit-button">Exit</button></li>
             </ul>
-            <p class="subtitle"> Projet realise par ZLITNI Baha, BOUDEHANE Selim, Senard Noe</p>
+            <p class="subtitle">Projet réalisé par ZLITNI Baha, BOUDEHANE Selim, Senard Noé.</p>
         </div>
-        <div id="settings-menu" class="settings-menu">
-            <h2>Settings</h2>
-            <ul>
-                <li><label for="volume">Volume:</label>
-                    <input type="range" id="volume" name="volume" min="0" max="1" step="0.01">
 
-                </li>
-                <br >
-                <hr>
-                <br>
-                <li><label>Difficulty:</label>
-                    <ul class = "class-test">
-                        <li><button id="difficulty-easy" class="difficulty-option">Easy</button></li>
-                        <li><button id="difficulty-medium" class="difficulty-option">Medium</button></li>
-                        <li><button id="difficulty-hard" class="difficulty-option">Hard</button></li>
-                    </ul>
-                </li>
-                <br>
-                <hr>
-                <br>
-                <li> <label for="sound">SFX:</label>
-                    <input type="range" id="sound" name="sound" min="0" max="1" step="0.01">
-                </li>
+        <div id="game">
+            <canvas id="game-canvas" width="800" height="600"></canvas>
+            <div id="fps-counter" hidden>
+                <span id="fps">FPS: --</span>
+                <span id="time-scale-counter">x1.00</span>
+            </div>
+            <div id="game-ui">
+                <div id="player-top-hud">
+                    <div class="player-top-hud-counter-container">
+                        <p class="player-top-hud-counter" id="player-distance-traveled-counter">0</p>
+                        <h2>Traveled</h2>
+                    </div>
+                    <div class="player-top-hud-counter-container">
+                        <p class="player-top-hud-counter" id="player-obstacles-destroyed-counter">0</p>
+                        <h2>Destroyed</h2>
+                    </div>
+                    <div class="player-top-hud-counter-container">
+                        <p class="player-top-hud-counter" id="player-wave-level-counter">Wave 1</p>
+                    </div>
+                    <div class="player-top-hud-counter-container">
+                        <p class="player-top-hud-counter" id="player-damage-dealt-counter">0</p>
+                        <h2>Damage Dealt</h2>
+                    </div>
+                    <div class="player-top-hud-counter-container">
+                        <p class="player-top-hud-counter" id="player-damage-received-counter">0</p>
+                        <h2>Damage Received</h2>
+                    </div>
+                </div>
+                <div id="player-hud-container">
+                    <div id="player-effects-queue"></div>
+                    <div id="player-hud">
+                        <div id="player-level-container">
+                            <p id="player-level-label">1</p>
+                        </div>
 
-                <br>
-                <hr>
-                <br>
-                <li> 
-                    <button id="hot-keys" class="class-hot-keys">Hot Keys</button>
-                </li>
-                <li><button id="settings-menu.back-button" class="settings-menu-back-button">Back</button></li>
-            </ul>
-        </div>
-        <div id = "hot-keys-menu" class = "hot-keys-menu">
-            <input id = "haut" class = "hot-keys-menu-buttons" value="Z" readonly>
-            <input id = "bas" class = "hot-keys-menu-buttons" value="S" readonly>
-            <input id = "gauche" class = "hot-keys-menu-buttons" value="Q" readonly>
-            <input id = "droite" class = "hot-keys-menu-buttons" value="D" readonly>
-            <input id = "tir" class = "hot-keys-menu-buttons" value="Space" readonly>
-            <button id="hot-keys.back-button" class="settings-menu-back-button">Back</button>
+                        <div id="player-bars-container">
+                            <div class="ressource-bar-container" id="player-hp-bar">
+                                <div class="ressource-bar-progress" id="player-hp-bar-progress"></div>
+                                <p class="ressource-bar-label" id="player-hp-bar-label">0 / 0</p>
+                            </div>
+                            <div class="ressource-bar-container" id="player-mana-bar">
+                                <div class="ressource-bar-progress" id="player-mana-bar-progress"></div>
+                                <p class="ressource-bar-label" id="player-mana-bar-label">0 / 0</p>
+                            </div>
+                            <div class="ressource-bar-container" id="player-xp-bar">
+                                <div class="ressource-bar-progress" id="player-xp-bar-progress"></div>
+                                <p class="ressource-bar-label" id="player-xp-bar-label">0 / 0</p>
+                            </div>
+                        </div>
+
+                        <div id="player-abilities-container">
+                            <div class="player-ability-container" id="player-q-ability-container">
+                                <img src="./assets/images/abilities/q-ability-icon.png" alt="Q Ability Icon"/>
+                                <div class="player-ability-progress-layer" id="player-q-ability-progress-layer"></div>
+                                <p class="player-ability-cooldown-counter" id="player-q-ability-counter">0s</p>
+                                <p class="player-ability-hotkey-label" id="player-q-ability-hotkey-label">Q</p>
+                            </div>
+                            <div class="player-ability-container" id="player-e-ability-container">
+                                <img src="./assets/images/abilities/e-ability-icon.png" alt="E Ability Icon"/>
+                                <div class="player-ability-progress-layer" id="player-e-ability-progress-layer"></div>
+                                <p class="player-ability-cooldown-counter" id="player-e-ability-counter">0s</p>
+                                <p class="player-ability-hotkey-label" id="player-e-ability-hotkey-label">E</p>
+                            </div>
+                            <div class="player-ability-container" id="player-r-ability-container">
+                                <img src="./assets/images/abilities/r-ability-icon.png" alt="R Ability Icon"/>
+                                <div class="player-ability-progress-layer" id="player-r-ability-progress-layer"></div>
+                                <p class="player-ability-cooldown-counter" id="player-r-ability-counter">0s</p>
+                                <p class="player-ability-hotkey-label" id="player-r-ability-hotkey-label">R</p>
+                            </div>
+                        </div>
+
+                        <div id="player-common-stats">
+                            <div id="player-damage-stat" class="player-stat">
+                                <img src="./assets/images/stats/damage-stat-icon.png" alt="Damage Stat Icon"/>
+                                <p id="player-damage-stat-label">0</p>
+                            </div>
+
+                            <div id="player-power-stat" class="player-stat">
+                                <img src="./assets/images/stats/power-stat-icon.png" alt="Power Stat Icon"/>
+                                <p id="player-power-stat-label">0</p>
+                            </div>
+
+                            <div id="player-attack-speed-stat" class="player-stat">
+                                <img src="./assets/images/stats/attack-speed-stat-icon.png" alt="Attack Speed Stat Icon"/>
+                                <p id="player-attack-speed-stat-label">0</p>
+                            </div>
+
+                            <div id="player-armor-stat" class="player-stat">
+                                <img src="./assets/images/stats/armor-stat-icon.png" alt="Armor Stat Icon"/>
+                                <p id="player-armor-stat-label">0</p>
+                            </div>
+
+                            <div id="player-magic-resist-stat" class="player-stat">
+                                <img src="./assets/images/stats/magic-resist-stat-icon.png" alt="Magic Resist Stat Icon"/>
+                                <p id="player-magic-resist-stat-label">0</p>
+                            </div>
+
+                            <div id="player-ability-haste-stat" class="player-stat">
+                                <img src="./assets/images/stats/ability-haste-stat-icon.png" alt="Ability Haste Stat Icon"/>
+                                <p id="player-ability-haste-stat-label">0</p>
+                            </div>
+
+                            <div id="player-critical-chance-stat" class="player-stat">
+                                <img src="./assets/images/stats/critical-chance-stat-icon.png" alt="Critical Chance Stat Icon"/>
+                                <p id="player-critical-chance-stat-label">0</p>
+                            </div>
+
+                            <div id="player-velocity-stat" class="player-stat">
+                                <img src="./assets/images/stats/velocity-stat-icon.png" alt="Velocity Stat Icon"/>
+                                <p id="player-velocity-stat-label">0</p>
+                            </div>    
+                        </div>
+
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script src="./scripts/utils.js"></script>
+    <script src="./scripts/ui/menus/main-menu.js"></script>
+
+    <script src="./scripts/math/geometry.js"></script>
+    <script src="./scripts/engine/Sprite.js"></script>
+    <script src="./scripts/engine/Effect.js"></script>
+    <script src="./scripts/engine/combat-resources/CombatResource.js"></script>
+    <script src="./scripts/engine/entities/GameObject.js"></script>
+    <script src="./scripts/engine/entities/Entity.js"></script>
+    <script src="./scripts/engine/entities/DamageableEntity.js"></script>
+    <script src="./scripts/engine/entities/ArmedEntity.js"></script>
+    <script src="./scripts/engine/entities/damage-sources/DamageSource.js"></script>
+    <script src="./scripts/engine/entities/damage-sources/BulletSource.js"></script>
+    <script src="./scripts/engine/entities/damage-sources/LaserSource.js"></script>
+    <script src="./scripts/engine/entities/damage-sources/RocketSource.js"></script>
+    <script src="./scripts/engine/entities/Player.js"></script>
+    <script src="./scripts/engine/entities/Projectile.js"></script>
+    <script src="./scripts/engine/entities/Bullet.js"></script>
+    <script src="./scripts/engine/entities/Rocket.js"></script>
+    <script src="./scripts/engine/Shockwave.js"></script>
+    <script src="./scripts/engine/Explosion.js"></script>
+    <script src="./scripts/engine/entities/Obstacle.js"></script>
+    <script src="./scripts/engine/entities/meteorites/Meteorite.js"></script>
+    <script src="./scripts/engine/entities/meteorites/RockyMeteorite.js"></script>
+    <script src="./scripts/engine/entities/meteorites/VolcanicMeteorite.js"></script>
+    <script src="./scripts/engine/entities/meteorites/MetallicMeteorite.js"></script>
+    <script src="./scripts/engine/entities/meteorites/CrystalMeteorite.js"></script>
+    <script src="./scripts/engine/text/TextAnimation.js"></script>
+    <script src="./scripts/engine/text/FloatingText.js"></script>
+    <script src="./scripts/engine/text/DamageText.js"></script>
+    <script src="./scripts/engine/text/XPText.js"></script>
+    <script src="./scripts/engine/text/LevelUpText.js"></script>
+    <script src="./scripts/engine/text/StateText.js"></script>
+    <script src="./scripts/engine/text/CombatTextSystem.js"></script>
+    <script src="./scripts/engine/text/WaveAnnouncement.js"></script>
+    <script src="./scripts/engine/EffectVisuals.js"></script>
+    <script src="./scripts/ui/in-game/hud.js"></script>
+    <script src="./scripts/engine/ObstacleWaveSystem.js"></script>
+    <script src="./scripts/engine/Game.js"></script>
+    <script src="./scripts/engine/graphics.js"></script>
+
 </body>
 </html>

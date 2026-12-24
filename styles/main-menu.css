@@ -1,4 +1,6 @@
 .main-menu{
+    z-index: 1;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -12,27 +14,25 @@
 
 .nv-style {
     z-index: 3;
-    width: 25%;
+    width: max(25%, min(230px, 80%));
     display: flex;
     flex-direction: column;
-    row-gap: 20px;
+    row-gap: min(20px, 4cqw);
     border-radius: 8px;
 }
 
 
 .nv-style li button {
-    padding: 20px 0px;
+    padding: min(20px, 2.5cqw) 0;
     width: 100%;
     background-color: transparent;
     color: black;
-    font-size: 24px;
+    font-size: min(24px, 5cqw);
     background-color: rgb(160, 1, 240);
     font-family: bits;
     transition: transform .2s ease, box-shadow .2s ease;
     border-style:double;
     border-width: 10px;
-    
-
 }
 
 .nv-style li button:hover {
@@ -44,7 +44,10 @@
 
 .subtitle {
     position: absolute;
-    top: 101%;
+    bottom: 2%;
+    margin: 0;
+    font-size: min(16px, 2cqw);
+    text-align: center;
     font-family: bits;
     z-index: 1;
     color: white;
@@ -56,116 +59,8 @@
 }
 
 .background-image {
-    z-index: 0;
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    filter: blur(10px);
+  position: absolute;
+  width: 100%;
+  height: 108%;
+  z-index: 1;
 }
-
-.settings-menu {
-    display: none;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    background-color: rgba(0, 0, 0, 0.8);
-    color: white;
-    font-family: bits;
-}
-
-.settings-menu-back-button {
-    margin-top: 20px;
-    padding: 10px 20px;
-    font-size: 18px;
-    background-color: rgb(160, 1, 240);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    top: 90%;
-    position: absolute;
-    border-style:groove;
-    border-color: rgb(196, 3, 231);
-}
-
-.difficulty-option {
-    margin-top: 20px;
-    padding: 10px;
-    font-size: 14px;
-    background-color: rgb(131, 3, 141);
-    color: rgb(255, 255, 255);
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    display: flex;
-    border-style:double;
-    border-color: rgb(160, 1, 240);
-}
-.difficulty-option:hover {
-    background-color: rgb(111, 0, 255);
-    color: cadetblue;
-    border-color: cadetblue;
-}
-
-.class-test {
-    display: flex;
-    gap: 10px; 
-
-}
-
-.class-hot-keys {
-    margin-top: 20px;
-    padding: 10px;
-    font-size: 14px;
-    background-color: rgb(131, 3, 141);
-    color: rgb(255, 255, 255);
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    display: flex;
-    border-style:double;
-    border-color: #a001f0;
-}
-
-.hot-keys-menu{
-    display: none;                 
-    grid-template-columns: repeat(6, 60px);
-    grid-auto-rows: 100px;
-    gap: 16px;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-
-    place-content: center;
-}
-
-.hot-keys-menu-buttons {
-    background: #a001f0;
-    color: white;
-    padding: 40px;
-    text-align: center;
-    border-radius: 8px;
-    grid-column: span 2;
-    z-index: 2;
-}
-
-#droite {
-    grid-column: 2 / span 2;
-}
-#tir {
-    grid-column: 4 / span 2;
-}
-
-@font-face{
-  font-family: bits;
-  src : url(../Polices/ARCADE_N.TTF);
-}
-
-
