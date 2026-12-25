@@ -24,31 +24,31 @@ class Projectile extends Entity {
             baseStats,
             hitbox,
             shape
-        });
+        })
 
-        this._ownerId = ownerId;
-        this._distanceTraveled = 0;
-        this._isCritical = isCritical;
+        this._ownerId = ownerId
+        this._distanceTraveled = 0
+        this._isCritical = isCritical
     }
 
-    get distanceTraveled(){ return this._distanceTraveled; }
-    get ownerId(){ return this._ownerId; }
+    get distanceTraveled(){ return this._distanceTraveled }
+    get ownerId(){ return this._ownerId }
 
-    get isExpired(){ return false; }
-    get isCritical(){ return this._isCritical; }
+    get isExpired(){ return false }
+    get isCritical(){ return this._isCritical }
 
     canHit(entity) {
-        if (!(entity instanceof DamageableEntity) || !entity.isAlive || entity.isRemoved) return false;
-        if (this.ownerId == null) return true;
+        if (!(entity instanceof DamageableEntity) || !entity.isAlive || entity.isRemoved) return false
+        if (this.ownerId == null) return true
         return entity.id !== this.ownerId 
             && entity.ownerId !== this.ownerId 
-            && entity.parent?.id !== this.ownerId;
+            && entity.parent?.id !== this.ownerId
     }
 
     move(distance) {
-        const [vx, vy] = this.vector;
-        this.x += vx*distance;
-        this.y += vy*distance;
-        this._distanceTraveled += distance;
+        const [vx, vy] = this.vector
+        this.x += vx*distance
+        this.y += vy*distance
+        this._distanceTraveled += distance
     }
 }

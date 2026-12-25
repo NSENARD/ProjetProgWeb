@@ -25,11 +25,13 @@
 
         <div id="game">
             <canvas id="game-canvas" width="800" height="600"></canvas>
-            <div id="fps-counter" hidden>
-                <span id="fps">FPS: --</span>
-                <span id="time-scale-counter">x1.00</span>
-            </div>
+
             <div id="game-ui">
+                <div id="debug-info-container">
+                    <p id="fps-counter-label">FPS: 0</p>
+                    <p id="time-scale-counter-label">x1.00</p>
+                </div>
+
                 <div id="player-top-hud">
                     <div class="player-top-hud-counter-container">
                         <p class="player-top-hud-counter" id="player-distance-traveled-counter">0</p>
@@ -130,9 +132,9 @@
                                 <p id="player-critical-chance-stat-label">0</p>
                             </div>
 
-                            <div id="player-velocity-stat" class="player-stat">
-                                <img src="./assets/images/stats/velocity-stat-icon.png" alt="Velocity Stat Icon"/>
-                                <p id="player-velocity-stat-label">0</p>
+                            <div id="player-speed-stat" class="player-stat">
+                                <img src="./assets/images/stats/speed-stat-icon.png" alt="Speed Stat Icon"/>
+                                <p id="player-speed-stat-label">0</p>
                             </div>    
                         </div>
 
@@ -145,6 +147,7 @@
     <script src="./scripts/utils.js"></script>
     <script src="./scripts/ui/menus/main-menu.js"></script>
 
+    <script src="./scripts/math/probability.js"></script>
     <script src="./scripts/math/geometry.js"></script>
     <script src="./scripts/engine/Sprite.js"></script>
     <script src="./scripts/engine/Effect.js"></script>
@@ -161,8 +164,8 @@
     <script src="./scripts/engine/entities/Projectile.js"></script>
     <script src="./scripts/engine/entities/Bullet.js"></script>
     <script src="./scripts/engine/entities/Rocket.js"></script>
-    <script src="./scripts/engine/Shockwave.js"></script>
-    <script src="./scripts/engine/Explosion.js"></script>
+    <script src="./scripts/engine/explosions/Shockwave.js"></script>
+    <script src="./scripts/engine/explosions/Explosion.js"></script>
     <script src="./scripts/engine/entities/Obstacle.js"></script>
     <script src="./scripts/engine/entities/meteorites/Meteorite.js"></script>
     <script src="./scripts/engine/entities/meteorites/RockyMeteorite.js"></script>
@@ -180,6 +183,11 @@
     <script src="./scripts/engine/EffectVisuals.js"></script>
     <script src="./scripts/ui/in-game/hud.js"></script>
     <script src="./scripts/engine/ObstacleWaveSystem.js"></script>
+    <script src="./scripts/engine/particles/ParticlePalette.js"></script>
+    <script src="./scripts/engine/particles/Particle.js"></script>
+    <script src="./scripts/engine/particles/TrailEmitter.js"></script>
+    <script src="./scripts/engine/particles/ExplosionEmitter.js"></script>
+    <script src="./scripts/engine/particles/ParticleSystem.js"></script>
     <script src="./scripts/engine/Game.js"></script>
     <script src="./scripts/engine/graphics.js"></script>
 

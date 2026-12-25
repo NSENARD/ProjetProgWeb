@@ -1,8 +1,8 @@
 // scripts/engine/entities/Bullet.js
 
 class Bullet extends Projectile {
-    static DEFAULT_WIDTH = 6;
-    static DEFAULT_HEIGHT = 12;
+    static DEFAULT_WIDTH = 6
+    static DEFAULT_HEIGHT = 12
 
     constructor({
         id,
@@ -31,27 +31,27 @@ class Bullet extends Projectile {
 
             shape: "rectangle",
             isCritical
-        });
+        })
     }
 
     get remainingRange() {
-        return Math.max(0, (this.effectiveStats.range ?? 0) - this.distanceTraveled);
+        return Math.max(0, (this.effectiveStats.range ?? 0) - this.distanceTraveled)
     }
 
     get isExpired() {
-        return this.remainingRange <= 0;
+        return this.remainingRange <= 0
     }
 
     update(dt) {
-        super.update(dt);
+        super.update(dt)
 
-        if (this.isExpired) return;
+        if (this.isExpired) return
 
         const distance = Math.min(
-            Math.max(0, this.effectiveStats.velocity ?? 0)*dt/1000,
+            this.speed*dt/1000,
             this.remainingRange
-        );
+        )
 
-        this.move(distance);
+        this.move(distance)
     }
 }

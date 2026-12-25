@@ -2,55 +2,87 @@
 
 class Entity extends GameObject {
     static detectCollision(entityA, entityB) {
-        if (!entityA.canCollideWith(entityB) || !entityB.canCollideWith(entityA)) return false;
-        return detectCollision(entityA.hitbox, entityB.hitbox);
+        if (!entityA.canCollideWith(entityB) || !entityB.canCollideWith(entityA)) return false
+        return detectCollision(entityA.hitbox, entityB.hitbox)
     }
 
     constructor({ id, x, y, width, height, vector, baseStats, baseTags, hitbox, shape }){
-        super({ id, baseStats: { size: 1, ...baseStats }, baseTags });
-        this._hitboxRect = hitbox;
-        this._shape = shape;
-        this._x = x;
-        this._y = y;
-        this._baseWidth = width;
-        this._baseHeight = height;
-        this.vector = vector;
+        super({ id, baseStats: { size: 1, ...baseStats }, baseTags })
+        this._hitboxRect = hitbox
+        this._shape = shape
+        this._x = x
+        this._y = y
+        this._baseWidth = width
+        this._baseHeight = height
+        this.vector = vector
+        this._age = 0
+
+        this._emitters = []
     }
 
     canCollideWith(entity){
-        return this !== entity && !this.isGhosted && !entity.isGhosted;
+        return this !== entity && !this.isGhosted && !entity.isGhosted
     }
 
-    set x(value){ this._x = value; }
-    set y(value){ this._y = value; }
-    set vector(vector) {
-        const [vx, vy] = vector;
-        this._vector = [vx, vy];
-        this._angle = vx === 0 && vy === 0 ? 0 : Math.atan2(vy, vx) + Math.PI/2;
+    set x(value){ this._x = value }
+    set y(value){ this._y = value }
+    set vector([dx, dy]) {
+        const length = Math.hypot(dx, dy)
+        this._vector = length === 0 ? [0, 0] : [dx/length, dy/length]
+        this._angle = length === 0 ? 0 : Math.atan2(dy, dx) + Math.PI/2
     }
 
     // Calculate through the effect then bake the attribute.
-    get x(){ return this._x; }
-    get y(){ return this._y; }
-    get position(){ return { x: this.x, y: this.y }; }
-    get size(){ return this.effectiveStats.size ?? 1; }
-    get width(){ return this._baseWidth*this.size; }
-    get height(){ return this._baseHeight*this.size; }
-    get radius(){ return Math.min(this.width, this.height)/2; }
+    get x(){ return this._x }
+    get y(){ return this._y }
+    get position(){ return { x: this.x, y: this.y } }
+    get size(){ return this.effectiveStats.size ?? 1 }
+    get width(){ return this._baseWidth*this.size }
+    get height(){ return this._baseHeight*this.size }
+    get radius(){ return Math.min(this.width, this.height)/2 }
+
+    get emitters(){ return this._emitters }
+
+    // The speed stat remains available to the HUD even when the entity is idle.
+    get speed(){
+        if(this._vector[0] === 0 && this._vector[1] === 0) return 0
+        return Math.max(0, this.effectiveStats.speed ?? 0)
+    }
+    get velocity(){
+        const speed = this.speed
+        return [this._vector[0]*speed, this._vector[1]*speed]
+    }
 
     // Independent of effects.
-    get vector(){ return [ ...this._vector]; }
-    get angle(){ return this._angle; }
-    get shape(){ return this._shape; }
+    get vector(){ return [ ...this._vector] }
+    get angle(){ return this._angle }
+
+    // Sprite coordinates run from (0, 0) at the top left to (1, 1) at the bottom right.
+    localToWorld(x, y) {
+        const dx = (x - 0.5)*this.width
+        const dy = (y - 0.5)*this.height
+
+        // The sprite faces up, so its rotation is the heading plus PI/2.
+        // A stationary sprite has angle zero.
+        const [vx, vy] = this._vector
+        const cos = vx === 0 && vy === 0 ? 1 : -vy
+        const sin = vx
+        return {
+            x: this.x + dx*cos - dy*sin,
+            y: this.y + dx*sin + dy*cos
+        }
+    }
+
+    get shape(){ return this._shape }
     get hitbox(){
-        const w = this.width;
-        const h = this.height;
+        const w = this.width
+        const h = this.height
         const hitbox = this._hitboxRect ?? {
             x: 0,
             y: 0,
             width: 1,
             height: 1
-        };
+        }
 
         return {
             shape: this.shape,
@@ -59,12 +91,24 @@ class Entity extends GameObject {
             width: w*hitbox.width,
             height: h*hitbox.height,
             angle: this.angle
-        };
+        }
     }
 
     get boundingRect(){
-        const w = this.width;
-        const h = this.height;
-        return { x: this.x - w/2, y: this.y - h/2, width: w, height: h };
+        const w = this.width
+        const h = this.height
+        return { 
+            x: Math.round(this.x - w/2), 
+            y: Math.round(this.y - h/2), 
+            width: Math.round(w), height: 
+            Math.round(h) 
+        }
+    }
+
+    // Simulation age in milliseconds. Pauses and time scaling follow the game loop.
+    get age(){ return this._age }
+    update(dt){
+        super.update(dt)
+        this._age += dt
     }
 }

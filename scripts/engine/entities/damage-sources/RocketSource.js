@@ -22,72 +22,73 @@ class RocketSource extends DamageSource {
                 powerMultiplier: 1,
                 abilityHasteMultiplier: 1,
                 rocketManaConsumption: 40,
-                rocketTerminalVelocity: 600,
-                rocketAngularVelocity: Rocket.DEFAULT_ANGULAR_VELOCITY,
+                rocketTerminalSpeed: 600,
+                rocketAngularSpeed: Rocket.DEFAULT_ANGULAR_SPEED,
                 rocketFuelConsumption: 280,
                 rocketAcceleration: 1200,
                 rocketFuel: 600,
                 rocketSize: 1,
                 rocketExplosionRadius: 120,
                 rocketCooldown: 2000,
+
                 ...baseStats
             }
-        });
+        })
 
-        this._abilityHasteUponUsage = this.abilityHaste;
-        this._cooldownRemaining = 0;
+        this._abilityHasteUponUsage = this.abilityHaste
+        this._cooldownRemaining = 0
     }
 
     get power(){
-        return Math.max(0, (this.parent.effectiveStats.power ?? 0)*this.effectiveStats.powerMultiplier) + this.effectiveStats.power;
+        return Math.max(0, (this.parent.effectiveStats.power ?? 0)*this.effectiveStats.powerMultiplier) + this.effectiveStats.power
     }
 
     get abilityHaste(){
-        return Math.max(0, (this.parent.effectiveStats.abilityHaste ?? 0)*this.effectiveStats.abilityHasteMultiplier) + this.effectiveStats.abilityHaste;
+        return Math.max(0, (this.parent.effectiveStats.abilityHaste ?? 0)*this.effectiveStats.abilityHasteMultiplier) + this.effectiveStats.abilityHaste
     }
 
     get cooldown(){
-        return Math.max(0, Game.abilityHasteMultiplier(this._abilityHasteUponUsage)*this.effectiveStats.rocketCooldown);
+        return Math.max(0, Game.abilityHasteMultiplier(this._abilityHasteUponUsage)*this.effectiveStats.rocketCooldown)
     }
 
-    get cooldownRemaining(){ return this._cooldownRemaining;  }
+    get cooldownRemaining(){ return this._cooldownRemaining  }
 
     get isReady(){
         return this.parent.isAlive && this.canAttack && this.cooldownRemaining <= 0
-            && this.parent.mana >= this.effectiveStats.rocketManaConsumption;
+            && this.parent.mana >= this.effectiveStats.rocketManaConsumption
     }
 
     startCooldown(){
-        this._abilityHasteUponUsage = this.abilityHaste;
-        this._cooldownRemaining = this.cooldown;
+        this._abilityHasteUponUsage = this.abilityHaste
+        this._cooldownRemaining = this.cooldown
     }
 
     update(dt){
-        super.update(dt);
-        this._cooldownRemaining = Math.max(0, this.cooldownRemaining - dt);
+        super.update(dt)
+        this._cooldownRemaining = Math.max(0, this.cooldownRemaining - dt)
     }
 
     fire(spawn){
-        if(!this.isReady) return;
+        if(!this.isReady) return
 
-        const parent = this.parent;
-        const manaConsumption = this.effectiveStats.rocketManaConsumption;
+        const parent = this.parent
+        const manaConsumption = this.effectiveStats.rocketManaConsumption
 
-        const { x, y } = this.position;
-        const vector = this.vector;
+        const { x, y } = this.position
+        const vector = this.vector
 
         // Rockets can critically strike despite using magic power!
-        const criticalChance = clamp(0, parent.effectiveStats.criticalChance ?? 0, 1);
-        const criticalDamage = parent.effectiveStats.criticalDamage ?? 2;
-        const critical = Math.random() < criticalChance;
+        const criticalChance = clamp(0, parent.effectiveStats.criticalChance ?? 0, 1)
+        const criticalDamage = parent.effectiveStats.criticalDamage ?? 2
+        const critical = Math.random() < criticalChance
 
         const baseStats = {
-            velocity: 0,
+            speed: 0,
             power: this.power*(critical ? criticalDamage : 1),
             size: this.effectiveStats.rocketSize,
             fuel: this.effectiveStats.rocketFuel,
-            terminalVelocity: this.effectiveStats.rocketTerminalVelocity,
-            angularVelocity: this.effectiveStats.rocketAngularVelocity,
+            terminalSpeed: this.effectiveStats.rocketTerminalSpeed,
+            angularSpeed: this.effectiveStats.rocketAngularSpeed,
             fuelConsumption: this.effectiveStats.rocketFuelConsumption,
             acceleration: this.effectiveStats.rocketAcceleration,
             slowResistance: 0,
@@ -103,9 +104,9 @@ class RocketSource extends DamageSource {
             vector,
             baseStats,
             isCritical: critical,
-        });
+        })
 
-        this.parent.spendMana(manaConsumption);
-        this.startCooldown();
+        this.parent.spendMana(manaConsumption)
+        this.startCooldown()
     }
 }

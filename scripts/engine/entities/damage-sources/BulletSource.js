@@ -22,38 +22,38 @@ class BulletSource extends DamageSource {
                 damageMultiplier: 1,
                 ...baseStats
             }
-        });
+        })
 
-        this._attackProgress = 0;
+        this._attackProgress = 0
     }
 
     get damage(){
-        const localDamage = this.effectiveStats.damage;
-        const parentDamage = this.parent.effectiveStats.damage ?? 0;
-        return this.effectiveStats.damageMultiplier*parentDamage + localDamage;
+        const localDamage = this.effectiveStats.damage
+        const parentDamage = this.parent.effectiveStats.damage ?? 0
+        return this.effectiveStats.damageMultiplier*parentDamage + localDamage
     }
 
     emitProjectiles(spawn) {
-        const { x, y } = this.position;
-        const angle = this.angle;
-        const damage = this.damage;
-        const spread = this.effectiveStats.spread;
+        const { x, y } = this.position
+        const angle = this.angle
+        const damage = this.damage
+        const spread = this.effectiveStats.spread
         const {
             bulletCount: count = 1,
-            bulletSpeed: velocity,
+            bulletSpeed: speed,
             bulletSize: size = 1,
             bulletRange: range,
             criticalChance = 0,
             criticalDamage = 0,
             lethality = 0,
             armorPenetration = 0
-        } = this.parent.effectiveStats;
+        } = this.parent.effectiveStats
 
         for (let i = 0; i < count; i++) {
-            const offset = (i - (count - 1)/2)*spread;
-            const bulletAngle = angle + offset;
+            const offset = (i - (count - 1)/2)*spread
+            const bulletAngle = angle + offset
 
-            const isCritical = Math.random() < criticalChance;
+            const isCritical = Math.random() < criticalChance
 
             spawn({
                 ownerId: this.parent.id,
@@ -68,26 +68,26 @@ class BulletSource extends DamageSource {
 
                 baseStats: {
                     damage: damage*(isCritical ? criticalDamage : 1),
-                    velocity,
+                    speed,
                     size,
                     range,
                     lethality,
                     armorPenetration
                 },
                 isCritical,
-            });
+            })
         }
     }
 
     fire(dt, spawn) {
-        if (dt <= 0) return;
-        if (!this.parent.isAlive || !this.canAttack) return;
+        if (dt <= 0) return
+        if (!this.parent.isAlive || !this.canAttack) return
 
-        this._attackProgress += (this.parent.effectiveStats.attackSpeed ?? 1)*dt/1000;
+        this._attackProgress += (this.parent.effectiveStats.attackSpeed ?? 1)*dt/1000
 
         while(this._attackProgress >= 1){
-            this._attackProgress -= 1;
-            this.emitProjectiles(spawn);
+            this._attackProgress -= 1
+            this.emitProjectiles(spawn)
         }
     }
 }

@@ -1,41 +1,41 @@
 class DamageableEntity extends Entity {
     constructor(config) {
-        super(config);
+        super(config)
         this._hp = new CombatResource(
             this.effectiveStats.maxHp ?? 0,
             () => this.effectiveStats.maxHp ?? 0,
             () => this.effectiveStats.hpRegen ?? 0
-        );
+        )
     }
 
-    get hp(){ return this._hp.amount; }
-    get hpPercentage(){ return this._hp.percentage; }
+    get hp(){ return this._hp.amount }
+    get hpPercentage(){ return this._hp.percentage }
 
-    receiveDamage(amount){ return this._hp.consume(amount); }
+    receiveDamage(amount){ return this._hp.consume(amount) }
     heal(amount) {
-        if (this.isAlive) return this._hp.gain(amount);
-        return 0;
+        if (this.isAlive) return this._hp.gain(amount)
+        return 0
     }
 
     // Predicats.
-    get isAlive(){ return !this._hp.isEmpty; }
-    get isImmuneToPhysicalDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_PHYSICAL_DAMAGE); }
-    get isImmuneToMagicDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_MAGIC_DAMAGE); }
-    canCollideWith(entity) { return this.isAlive && super.canCollideWith(entity); }
+    get isAlive(){ return !this._hp.isEmpty }
+    get isImmuneToPhysicalDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_PHYSICAL_DAMAGE) }
+    get isImmuneToMagicDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_MAGIC_DAMAGE) }
+    canCollideWith(entity) { return this.isAlive && super.canCollideWith(entity) }
     canTakeDamage(type){
-        if(!this.isAlive || this.isInvulnerable) return false;
+        if(!this.isAlive || this.isInvulnerable) return false
         switch(type){
-            case "true": return true;
-            case "magic": return !this.isImmuneToMagicDamage;
-            case "physical": return !this.isImmuneToPhysicalDamage;
-            default: return false;
+            case "true": return true
+            case "magic": return !this.isImmuneToMagicDamage
+            case "physical": return !this.isImmuneToPhysicalDamage
+            default: return false
         }
     }
 
     // Update.
     update(dt) {
-        if (!this.isAlive) return;
-        super.update(dt);
-        this._hp.update(dt);
+        if (!this.isAlive) return
+        super.update(dt)
+        this._hp.update(dt)
     }
 }

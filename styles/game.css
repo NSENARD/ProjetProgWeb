@@ -3,18 +3,6 @@
     inset: 0;
 }
 
-/* Only scale the UI when the playfield is smaller than the reference size. */
-@supports (transform: scale(calc(100cqw / 800px))) {
-    @container (width < 800px) {
-        #game {
-            width: 800px;
-            height: 600px;
-            transform-origin: top left;
-            transform: scale(calc(100cqw / 800px));
-        }
-    }
-}
-
 #game-canvas {
     display: block;
     image-rendering: pixelated;
@@ -27,18 +15,14 @@
     inset: 0;
 }
 
-#fps-counter {
+#debug-info-container {
+    display: none;
+    gap: 16px;
     position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 1;
-}
-
-#fps-counter:not([hidden]) {
-    display: flex;
-    gap: 1ch;
-}
-
-#fps {
-    min-width: 8ch;
+    top: max(5%, 60px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    color: white;
+    font-family: "Arcade Normal", monospace;
 }

@@ -1,16 +1,3 @@
-:root {
-  --brand:   #E63946;       /* the accent: headings, links, rock badge */
-  --ink:     #1D3557;       /* the dark: header, titles */
-  --steel:   #457B9D;       /* the secondary: buttons, techno badge */
-  --sand:    #F4A261;       /* the third: jazz badge */
-  --paper:   #FFFFFF;
-  --zebra:   #F1F3F4;       /* every other table row */
-  --line:    hsl(0, 36%, 20%);       /* borders */
-  --muted:   #334155;       /* body text */
-  --radius:  12px;
-  --gap:     24px;
-}
-
 ul {
     list-style-type: none;
     margin: 0;
@@ -29,7 +16,7 @@ button {
 
 
 body {
-    margin: 0; 
+    margin: 0;
     padding: 0;
     display: flex;
     justify-content: center;
@@ -42,9 +29,9 @@ body {
 
 .central-container {
     position: relative;
-    width: min(100%, 100vh * 4 / 3);
-    width: min(100%, 100dvh * 4 / 3);
-    aspect-ratio: 4 / 3;
+    width: min(100%, 100vh*4/3);
+    width: min(100%, 100dvh*4/3);
+    aspect-ratio: 4/3;
     container-type: inline-size;
     overflow: clip;
 }

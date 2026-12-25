@@ -1,9 +1,9 @@
 class StateText {
-    static FONT_SIZE = 12;
-    static BAR_HEIGHT = 3;
-    static BAR_GAP = 4;
-    static HP_BAR_GAP = 6;
-    static HP_BAR_SPACE = 18;
+    static FONT_SIZE = 12
+    static BAR_HEIGHT = 3
+    static BAR_GAP = 4
+    static HP_BAR_GAP = 6
+    static HP_BAR_SPACE = 18
 
     static STATES = [
         {
@@ -36,32 +36,32 @@ class StateText {
             text: "SLOWED!",
             color: "#7CCEFF"
         }
-    ];
+    ]
 
     // ---------------------------------------------------------------------
     // State selection
     // ---------------------------------------------------------------------
 
     static getActiveState(entity) {
-        const effects = entity.effects;
+        const effects = entity.effects
 
         for (const state of StateText.STATES) {
-            let selected = null;
+            let selected = null
 
             for (const effect of effects.values()) {
-                if (effect.isExpired) continue;
-                if (!effect.hasTag(state.tag)) continue;
+                if (effect.isExpired) continue
+                if (!effect.hasTag(state.tag)) continue
 
                 // If multiple effects apply the same state,
                 // display the one that expires last.
                 if (!selected || effect.ttl > selected.ttl)
-                    selected = effect;
+                    selected = effect
             }
 
-            if (selected) return { ...state, effect: selected };
+            if (selected) return { ...state, effect: selected }
         }
 
-        return null;
+        return null
     }
 
     // ---------------------------------------------------------------------
@@ -70,75 +70,75 @@ class StateText {
 
     // Given by ChatGPT
     static render(ctx, entity) {
-        const state = StateText.getActiveState(entity);
+        const state = StateText.getActiveState(entity)
 
-        if (!state) return;
+        if (!state) return
 
-        const x = Math.round(entity.x);
+        const x = Math.round(entity.x)
 
-        const top = entity.y - entity.height/2;
+        const top = entity.y - entity.height/2
 
-        const hpBarTop = top - StateText.HP_BAR_SPACE;
+        const hpBarTop = top - StateText.HP_BAR_SPACE
 
         const barY = Math.round(
             hpBarTop
             - StateText.HP_BAR_GAP
             - StateText.BAR_HEIGHT
-        );
+        )
 
         const textY = Math.round(
             barY
             - StateText.BAR_GAP
             - StateText.FONT_SIZE/2
-        );
+        )
 
-        const progress = state.effect.progress;
+        const progress = state.effect.progress
 
-        ctx.save();
+        ctx.save()
 
         // State label.
-        ctx.font = `bold ${StateText.FONT_SIZE}px monospace`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
+        ctx.font = `bold ${StateText.FONT_SIZE}px monospace`
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
 
-        ctx.fillStyle = state.color;
-        ctx.strokeStyle = "#080A10";
-        ctx.lineWidth = 3;
-        ctx.lineJoin = "round";
+        ctx.fillStyle = state.color
+        ctx.strokeStyle = "#080A10"
+        ctx.lineWidth = 3
+        ctx.lineJoin = "round"
 
-        ctx.strokeText(state.text, x, textY);
-        ctx.fillText(state.text, x, textY);
+        ctx.strokeText(state.text, x, textY)
+        ctx.fillText(state.text, x, textY)
 
         // Expiration progress bar.
         const barWidth = Math.ceil(
             ctx.measureText(state.text).width
-        );
+        )
 
-        const barX = Math.round(x - barWidth/2);
-        const barHeight = StateText.BAR_HEIGHT;
+        const barX = Math.round(x - barWidth/2)
+        const barHeight = StateText.BAR_HEIGHT
 
         // Border.
-        ctx.fillStyle = "#080A10";
+        ctx.fillStyle = "#080A10"
         ctx.fillRect(
             barX - 1,
             barY - 1,
             barWidth + 2,
             barHeight + 2
-        );
+        )
 
         // Background.
-        ctx.fillStyle = "#303440";
-        ctx.fillRect(barX, barY, barWidth, barHeight);
+        ctx.fillStyle = "#303440"
+        ctx.fillRect(barX, barY, barWidth, barHeight)
 
         // Remaining duration.
-        ctx.fillStyle = state.color;
+        ctx.fillStyle = state.color
         ctx.fillRect(
             barX,
             barY,
             Math.round(barWidth*progress),
             barHeight
-        );
+        )
 
-        ctx.restore();
+        ctx.restore()
     }
 }

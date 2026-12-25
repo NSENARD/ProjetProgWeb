@@ -1,3 +1,4 @@
+// Handmade
 class Effect {
     static TAGS = Object.freeze({
         INVULNERABLE: "invulnerable",
@@ -12,45 +13,44 @@ class Effect {
         IMMUNE_TO_CROWD_CONTROL: "immune-to-crowd-control",
         BURNING: "burning",
         SLOWED: "slowed",
-    });
-    static CATEGORIES = Object.freeze({ BUFF: "buff", DEBUFF: "debuff", NEUTRAL: "neutral" });
+    })
+    static CATEGORIES = Object.freeze({ BUFF: "buff", DEBUFF: "debuff", NEUTRAL: "neutral" })
     static FAMILIES = Object.freeze({
         CROWD_CONTROL: "crowd-control", IMMUNITY: "immunity", MODIFIER: "modifier",
         BURN: "burn", GHOST: "ghost", SUPPRESSION: "suppression"
-    });
+    })
     static CC_TAGS = Object.freeze([
         this.TAGS.DISARMED, this.TAGS.STUNNED, this.TAGS.ROOTED,
         this.TAGS.SILENCED, this.TAGS.SLOWED
-    ]);
-
+    ])
 
     static ghosted(duration = 1000) {
         return new Effect({
             id: "ghosted", duration, category: this.CATEGORIES.BUFF,
             family: this.FAMILIES.GHOST, tags: [this.TAGS.GHOSTED]
-        });
+        })
     }
 
     static rooted(duration = 2000) {
         return new Effect({
             id: "rooted", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.ROOTED]
-        });
+        })
     }
 
     static stunned(duration = 2000) {
         return new Effect({
             id: "stunned", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.STUNNED]
-        });
+        })
     }
 
     static slowed(amount, duration = 2000) {
         return new Effect({
             id: "slowed", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.SLOWED],
-            modifiers: { velocity: { multiply: 1 - clamp(0, amount, 1), tag: this.TAGS.SLOWED } }
-        });
+            modifiers: { speed: { multiply: 1 - clamp(0, amount, 1), tag: this.TAGS.SLOWED } }
+        })
     }
 
     static burning(source, dps, duration = 3000) {
@@ -58,7 +58,7 @@ class Effect {
             id: "burning", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.BURN, tags: [this.TAGS.BURNING],
             damageOverTime: { source, damage: dps, type: "true" }
-        });
+        })
     }
 
     static berserk(duration = 5000) {
@@ -68,53 +68,50 @@ class Effect {
             modifiers: {
                 attackSpeed: { percent: 0.5 },
                 damage: { percent: 0.25 },
-                velocity: { percent: 0.2 }
+                speed: { percent: 0.2 }
             }
-        });
+        })
     }
 
     constructor({ id, category, family, duration, tags = [], modifiers = {} }){
-        this._id = id;
-        this._category = category;
-        this._family = family;
-        this._duration = duration;
-        this._ttl = duration;
-        this._tags = tags;
-        this._modifiers = modifiers;
+        this._id = id
+        this._category = category
+        this._family = family
+        this._duration = duration
+        this._ttl = duration
+        this._tags = tags
+        this._modifiers = modifiers
     }
-    // Getters.
-    get id(){ return this._id; }
-    get category(){ return this._category; }
-    get family(){ return this._family; }
-    get ttl(){ return this._ttl; }
-    get duration(){ return this._duration; }
-    get tags(){ return this._tags; }
-    get modifiers(){ return this._modifiers; }
+
+    get id(){ return this._id }
+    get category(){ return this._category }
+    get family(){ return this._family }
+    get ttl(){ return this._ttl }
+    get duration(){ return this._duration }
+    get tags(){ return this._tags }
+    get modifiers(){ return this._modifiers }
     get progress(){
-        if (this.ttl === Infinity) return 1;
-        return this.duration > 0 ? clamp(0, this.ttl/this.duration, 1) : 0;
+        if (this.ttl === Infinity) return 1
+        return this.duration > 0 ? clamp(0, this.ttl/this.duration, 1) : 0
     }
 
-    // Predicats.
-    get isExpired(){ return this._ttl <= 0; }
+    get isExpired(){ return this._ttl <= 0 }
     get isCleansable(){
-        const { FAMILIES, TAGS, CC_TAGS } = Effect;
-        if(this.family === FAMILIES.SUPPRESSION || this.family === FAMILIES.BURN) return false;
-        if(this.hasTag(TAGS.SUPPRESSED) || this.hasTag(TAGS.SLOWED) || this.hasTag(TAGS.BURNING)) return false;
-        return this.family === FAMILIES.CROWD_CONTROL || this.tags.some(tag => CC_TAGS.includes(tag));
+        const { FAMILIES, TAGS, CC_TAGS } = Effect
+        if(this.family === FAMILIES.SUPPRESSION || this.family === FAMILIES.BURN) return false
+        if(this.hasTag(TAGS.SUPPRESSED) || this.hasTag(TAGS.SLOWED) || this.hasTag(TAGS.BURNING)) return false
+        return this.family === FAMILIES.CROWD_CONTROL || this.tags.some(tag => CC_TAGS.includes(tag))
     }
-    hasTag(tag){ return this._tags.includes(tag); }
+    hasTag(tag){ return this._tags.includes(tag) }
 
-    // Modifiers.
-    reset(){ this._ttl = this._duration; }
+    reset(){ this._ttl = this._duration }
     set duration(duration){
-        this._duration = duration;
-        this.reset();
+        this._duration = duration
+        this.reset()
     }
 
-    // Update.
     update(dt){
-        if(this.isExpired) return;
-        this._ttl -= Math.min(dt, this._ttl);
+        if(this.isExpired) return
+        this._ttl -= Math.min(dt, this._ttl)
     }
 }
