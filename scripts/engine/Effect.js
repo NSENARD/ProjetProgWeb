@@ -57,7 +57,7 @@ class Effect {
         return new Effect({
             id: "burning", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.BURN, tags: [this.TAGS.BURNING],
-            damageOverTime: { source, damage: dps, type: "true" }
+            damageOverTime: { source, damage: dps, type: "true", interval: 1000 }
         })
     }
 
@@ -73,14 +73,15 @@ class Effect {
         })
     }
 
-    constructor({ id, category, family, duration, tags = [], modifiers = {} }){
+    constructor({ id, category, family, duration, tags = [], modifiers = {}, damageOverTime = null }){
         this._id = id
         this._category = category
         this._family = family
         this._duration = duration
-        this._ttl = duration
+        this.reset()
         this._tags = tags
         this._modifiers = modifiers
+        this._damageOverTime = damageOverTime
     }
 
     get id(){ return this._id }
@@ -90,6 +91,7 @@ class Effect {
     get duration(){ return this._duration }
     get tags(){ return this._tags }
     get modifiers(){ return this._modifiers }
+    get damageOverTime(){ return this._damageOverTime }
     get progress(){
         if (this.ttl === Infinity) return 1
         return this.duration > 0 ? clamp(0, this.ttl/this.duration, 1) : 0
@@ -104,14 +106,25 @@ class Effect {
     }
     hasTag(tag){ return this._tags.includes(tag) }
 
-    reset(){ this._ttl = this._duration }
+    reset(){
+        this._ttl = this._duration
+        this._damageElapsed = 0
+    }
     set duration(duration){
         this._duration = duration
         this.reset()
     }
 
+    consumeDamageTicks(dt){
+        const { interval } = this.damageOverTime
+        this._damageElapsed += Math.min(dt, this.ttl)
+        const ticks = Math.floor(this._damageElapsed/interval)
+        this._damageElapsed = Math.max(0, this._damageElapsed - ticks*interval)
+        return ticks
+    }
+
     update(dt){
         if(this.isExpired) return
-        this._ttl -= Math.min(dt, this._ttl)
+        this._ttl -= Math.min(this._ttl, dt)
     }
 }

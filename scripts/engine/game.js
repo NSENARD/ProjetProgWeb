@@ -313,9 +313,25 @@ class Game {
         this._elapsedTime += this.dt
     }
 
+    updateDamageOverTime(entity) {
+        for (const effect of entity.effects.values()) {
+            if (!effect.damageOverTime) continue
+            const { source, damage: dps, type, interval } = effect.damageOverTime
+            const ticks = interval ? effect.consumeDamageTicks(this.dt) : 1
+            const seconds = (interval ?? Math.min(this.dt, effect.ttl))/1000
+            for (let i = 0; i < ticks; i++){
+                this.dealDamage(source, entity, dps * seconds, type)
+                if (!entity.isAlive) return
+            }
+        }
+    }
+
     updateEntities() {
         for (const entity of this.entities) {
-            if (entity instanceof DamageableEntity && !entity.isAlive) continue
+            if (entity instanceof DamageableEntity) {
+                if (entity.effects.size && entity.isAlive) this.updateDamageOverTime(entity)
+                if (!entity.isAlive) continue
+            }
             if (entity instanceof Rocket) entity.update(this.dt, this.entities)
             else entity.update(this.dt)
         }
