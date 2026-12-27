@@ -1,6 +1,6 @@
 // scripts/engine/text/CombatTextSystem.js
 
-// Handmade
+// Écrit à la main par Baha Zlitni
 class CombatTextSystem {
     constructor() {
         this._texts = new Map()
@@ -23,9 +23,7 @@ class CombatTextSystem {
         return this.show(new LevelUpText({ target, level }))
     }
 
-    update(dt) {
-        if (dt <= 0) return
-
+    update(dt){
         for (const [target, text] of this._texts) {
             text.update(dt)
             if (text.isExpired) this._texts.delete(target)

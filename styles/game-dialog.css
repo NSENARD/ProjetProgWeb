@@ -1,0 +1,186 @@
+/* Écrit à la main par Selim Boudehane */
+#game-dialog {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 101;
+    backdrop-filter: blur(5px);
+}
+
+#game-dialog-container {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: fit-content;
+    font-family: "Arcade Normal", monospace;
+    background-color: #060421c8;
+    padding: 59px 75px;
+    border: solid 3px #9602EA;
+    animation: pop 320ms ease-out;
+}
+
+#game-dialog-container::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: inherit;
+    pointer-events: none;
+}
+
+#game-dialog-title {
+    color: white;
+    font-size: 48px;
+    text-align: center;
+    width: 100%;
+}
+
+#game-dialog-info-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#game-dialog-final-score-label-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    width: 100%;
+}
+#game-dialog-final-score-label {
+    font-size: 16px;
+    color: #C08AFC;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.game-dialog-final-score-wing {
+    background-color: #C08AFC;
+    height: 3px;
+    width: 20%;
+}
+
+#game-dialog-score-container {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    align-items: center;
+}
+
+#game-dialog-score-container svg {
+    width: 24px;
+    height: 24px;
+}
+
+#game-dialog-score-count {
+    font-size: 36px;
+    color: #FABB04;
+}
+
+#game-dialog-wave-label {
+    font-size: 18px;
+    color: white;
+    width: 100%;
+    text-align: center;
+}
+
+#game-dialog-buttons-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    width: min-content;
+    justify-content: center;
+    align-self: center;
+}
+
+#game-dialog-buttons-container div {
+    border: solid 3px #9602EA;
+    padding: 4px;
+    width: 100%;
+}
+
+#game-dialog-buttons-container button {
+    padding: 16px 32px;
+    color: white;
+    font-size: 18px;
+    font-family: "Arcade Normal", monospace;
+    white-space: nowrap;
+    width: 100%;
+}
+
+#game-dialog-buttons-container button:hover {
+    background-color: #af24ff;
+    animation: pulse-glow 1.5s ease-in-out infinite;
+}
+
+#game-dialog-action-button {
+    background-color: #9602EA;
+}
+
+#game-dialog-main-container-button {
+    background-color: #9502ea83;
+}
+
+
+
+.game-dialog-floating-square {
+    width: 32px;
+    height: 32px;
+    background-color: #9602EA;
+    animation: pulse-glow 1.5s ease-in-out infinite;
+    position: absolute;
+}
+
+#game-dialog-floating-square-1 {
+    top: 0;
+    left: 0;
+    transform: translate(-50%, -50%);
+}
+#game-dialog-floating-square-2 {
+    top: 0;
+    right: 0;
+    transform: translate(50%, -50%);
+}
+#game-dialog-floating-square-3 {
+    bottom: 0;
+    left: 0;
+    transform: translate(-50%, 50%);
+
+}
+#game-dialog-floating-square-4 {
+    bottom: 0;
+    right: 0;
+    transform: translate(50%, 50%);
+}
+
+@keyframes pulse-glow {
+    0%, 100% {
+        box-shadow:
+            0 0 10px #c45dff92,
+            0 0 25px #af24ff79;
+    }
+    50% {
+        box-shadow:
+            0 0 20px #c45dffcc,
+            0 0 45px #af24ffb3;
+    }
+}
+
+@keyframes pop {
+    0% {
+        opacity: 0;
+        scale: 0.75;
+    }
+    65% {
+        opacity: 1;
+        scale: 1.05;
+    }
+    100% {
+        scale: 1;
+    }
+}

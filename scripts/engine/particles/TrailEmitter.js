@@ -1,6 +1,6 @@
 // scripts/engine/particles/TrailEmitter.js
 
-// Handmade
+// Écrit à la main par Baha Zlitni
 class TrailEmitter {
 
     static size(min, max, scale){
@@ -44,10 +44,10 @@ class TrailEmitter {
         while(this._accumulator >= 1){
             this._accumulator -= 1
 
-            // Temporal interpolation.
+            // Interpolation temporelle.
             const t = 1000*this._accumulator/frequency
 
-            // Spatial interpolation.
+            // Interpolation spatiale.
             const l = 1 - t/dt
             const x = current.x*l + (1 - l)*previous.x
             const y = current.y*l + (1 - l)*previous.y
@@ -59,27 +59,27 @@ class TrailEmitter {
     emit(x, y, t, props, spawn){
         const lifetime = U(...props.lifetime)
 
-        // Important optimization: Do not treat particles that have already died.
+        // Pour optimiser les performances, ignorer les particules dont la durée de vie est déjà écoulée.
         if(t >= lifetime) return
 
         const [vx, vy] = this.source.velocity
 
-        // Gaussian angular deviation.
-        // We were using U(-props.spread/2, props.spread/2) here!
+        // Écart angulaire suivant une loi normale.
+        // Nous utilisions auparavant U(-props.spread/2, props.spread/2) ici !
         const delta = N(0, props.spread/2) 
 
-        // Relative exhaust velocity.
+        // Vitesse d'éjection relative.
         const angle = this.source.angle - Math.PI/2 + (props.angleOffset ?? 0)
         const u = U(...props.exhaustSpeed)
 
-        // Composition of velocities.
+        // Composition des vitesses.
         const velocity = [
             vx - u*Math.cos(angle + delta),
             vy - u*Math.sin(angle + delta)
         ]
 
         const size = Math.floor(U(props.size[0], props.size[1] + 1))
-        const color = randomItem(ParticlePalette[props.color])
+        const color = Uitem(ParticlePalette[props.color])
 
         spawn({ x, y, t, velocity, size, color, lifetime })
     }

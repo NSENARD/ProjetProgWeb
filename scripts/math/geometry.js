@@ -1,34 +1,21 @@
-// Handmade: Classic
+// scripts/math/geometry.js
+
+// Certaines fonctions de géométrie ont été écrites par ChatGPT.
+// Nous avons estimé que l'étude de ces fonctions
+// nous demanderait beaucoup de temps. 
+// C'est pourquoi nous avons fait appel à ChatGPT pour cette partie.
+
+// Écrit à la main par Baha Zlitni
 function distancePointCircle(x, y, cx, cy, radius){
     return Math.max(0, Math.hypot(x - cx, y - cy) - radius)
 }
 
-// Handmade: Classic
+// Écrit à la main par Baha Zlitni
 function circleCollision(x1, y1, r1, x2, y2, r2) {
     return (x2 - x1)**2 + (y2 - y1)**2 <= (r1 + r2)**2
 }
 
-// Partially Handmade
-// Instead of checking collisions between two rotated rectangles,
-// we express both rectangles in the local coordinate system of rectangle 1.
-
-// First, translate the coordinate system by (-x1, -y1).
-// Then, rotate the entire system by -angle1.
-
-// Using the rotation matrix R(-angle1):
-// x' =  dx*cos(angle1) + dy*sin(angle1)
-// y' = -dx*sin(angle1) + dy*cos(angle1)
-
-// Rectangle 1 is now centered at (0, 0) with an angle of 0.
-// Rectangle 2 is centered at (x', y') with an angle of angle2 - angle1.
-
-// Since translations and rotations preserve distances and intersections,
-// the collision result remains unchanged.
-
-// Finally, we apply the Separating Axis Theorem (SAT). This is where ChatGPT helped us.
-// We project both rectangles onto their four local axes.
-// If the distance between their projected centers exceeds the sum
-// of their projected half-lengths on any axis, there is no collision.
+// Écrit à la main par Baha Zlitni avec l'aide de ChatGPT pour le théorème des axes séparateurs (SAT)
 function rectangleCollision(
     x1, y1, w1, h1, angle1,
     x2, y2, w2, h2, angle2
@@ -50,33 +37,32 @@ function rectangleCollision(
     const absC = Math.abs(c)
     const absS = Math.abs(s)
 
-    // Half dimensions.
+    // Demi-largeurs et demi-hauteurs.
     const a = w1/2
     const b = h1/2
     const p = w2/2
     const q = h2/2
 
-    // ChatGPT intervened here.
-    // Projection onto rectangle 1's X-axis.
+    // Projection sur l'axe X du rectangle 1.
     if(Math.abs(x) > a + p*absC + q*absS)
         return false
 
-    // Projection onto rectangle 1's Y-axis.
+    // Projection sur l'axe Y du rectangle 1.
     if(Math.abs(y) > b + p*absS + q*absC)
         return false
 
-    // Projection onto rectangle 2's X-axis.
+    // Projection sur l'axe X du rectangle 2.
     if(Math.abs(x*c + y*s) > p + a*absC + b*absS)
         return false
 
-    // Projection onto rectangle 2's Y-axis.
+    // Projection sur l'axe Y du rectangle 2.
     if(Math.abs(-x*s + y*c) > q + a*absS + b*absC)
         return false
 
     return true
 }
 
-// Given by ChatGPT
+// Fourni par ChatGPT
 function circleRectangleCollision(
     cx, cy, r,
     rx, ry, rw, rh, angle
@@ -87,11 +73,11 @@ function circleRectangleCollision(
     const cos = Math.cos(angle)
     const sin = Math.sin(angle)
 
-    // Transform circle center into rectangle coordinates
+    // Exprimer le centre du cercle dans le repère du rectangle.
     const x = dx*cos + dy*sin
     const y = -dx*sin + dy*cos
 
-    // Find closest point on rectangle
+    // Trouver le point du rectangle le plus proche du centre du cercle.
     const closestX = Math.max(-rw/2, Math.min(x, rw/2))
     const closestY = Math.max(-rh/2, Math.min(y, rh/2))
 
@@ -101,7 +87,7 @@ function circleRectangleCollision(
     return distX * distX + distY * distY <= r * r
 }
 
-// Handmade: Factory function
+// Écrit à la main par Baha Zlitni
 function detectCircleCollision(circle, hitbox){
     switch (hitbox.shape) {
         case "rectangle":
@@ -121,7 +107,7 @@ function detectCircleCollision(circle, hitbox){
     }
 }
 
-// Handmade: Factory function
+// Écrit à la main par Baha Zlitni
 function detectCollision(hitbox1, hitbox2){
     switch (hitbox1.shape) {
         case "rectangle":
@@ -165,7 +151,7 @@ function detectCollision(hitbox1, hitbox2){
     }
 }
 
-// Given by ChatGPT
+// Fourni par ChatGPT
 function rayInLocalSpace(ray, hitbox) {
     const angle = hitbox.angle
 
@@ -185,7 +171,7 @@ function rayInLocalSpace(ray, hitbox) {
     }
 }
 
-// Given by ChatGPT
+// Fourni par ChatGPT
 function intersectRayCircle(ray, hitbox) {
     const [ux, uy] = ray.vector
 
@@ -197,10 +183,10 @@ function intersectRayCircle(ray, hitbox) {
     const b = dx * ux + dy * uy
     const c = dx * dx + dy * dy - radius * radius
 
-    // Origin is inside the circle.
+    // L'origine du rayon se trouve à l'intérieur du cercle.
     if (c <= 0) return 0
 
-    // Ray is pointing away from the circle.
+    // Le rayon s'éloigne du cercle.
     if (b >= 0) return null
 
     const delta = b * b - c
@@ -210,7 +196,7 @@ function intersectRayCircle(ray, hitbox) {
     return c / (-b + Math.sqrt(delta))
 }
 
-// Given by ChatGPT
+// Fourni par ChatGPT
 function intersectRayRect(ray, hitbox) {
     const { x, y, ux, uy } = rayInLocalSpace(ray, hitbox)
 
@@ -227,7 +213,7 @@ function intersectRayRect(ray, hitbox) {
 
     for (const [position, direction, extent] of axes) {
 
-        // Ray is parallel to this axis's boundaries.
+        // Le rayon est parallèle aux limites définies sur cet axe.
         if (direction === 0) {
             if (Math.abs(position) > extent)
                 return null
@@ -251,7 +237,7 @@ function intersectRayRect(ray, hitbox) {
     return tMin
 }
 
-// Handmade: Factory function
+// Écrit à la main par Baha Zlitni
 function intersectRayShape(ray, hitbox){
     switch (hitbox.shape) {
         case "circle": return intersectRayCircle(ray, hitbox)

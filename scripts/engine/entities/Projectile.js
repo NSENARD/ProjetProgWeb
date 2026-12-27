@@ -1,5 +1,6 @@
 // scripts/engine/entities/Projectile.js
 
+// Écrit à la main par Baha Zlitni
 class Projectile extends Entity {
     constructor({
         id,
@@ -12,7 +13,9 @@ class Projectile extends Entity {
         baseStats,
         hitbox,
         shape,
-        isCritical
+        isCritical,
+        spriteSrc = null,
+        onHitEffects = []
     }) {
         super({
             id,
@@ -23,16 +26,24 @@ class Projectile extends Entity {
             vector,
             baseStats,
             hitbox,
-            shape
+            shape,
+            spriteSrc
         })
 
         this._ownerId = ownerId
         this._distanceTraveled = 0
         this._isCritical = isCritical
+        this._onHitEffects = new Map()
+        for(const onHit of onHitEffects){
+            const effect = onHit.effect
+            if(effect.damageOverTime) effect.damageOverTime.source = this
+            this._onHitEffects.set(effect.id, effect)
+        }
     }
 
     get distanceTraveled(){ return this._distanceTraveled }
     get ownerId(){ return this._ownerId }
+    get onHitEffects(){ return this._onHitEffects.values() }
 
     get isExpired(){ return false }
     get isCritical(){ return this._isCritical }
@@ -51,4 +62,29 @@ class Projectile extends Entity {
         this.y += vy*distance
         this._distanceTraveled += distance
     }
+
+    hasOnHitEffect(id){ 
+        const effect = this._onHitEffects.get(id)
+        return effect !== undefined && !effect.isExpired
+    }
+    hasOnHitEffectTag(tag){
+        for (const effect of this.onHitEffects){
+            if (!effect.isExpired && effect.hasTag(tag)) return true
+        }
+        return false
+    }
+
+    addEffect(effect){}
+
+    get isGhosted(){ return false }
+    get isInvulnerable(){ return true }
+    get isImmuneToCrowdControl(){ return false }
+    get isImmuneToPhysicalDamage(){ return false }
+    get isImmuneToMagicDamage(){ return false }
+    get isBurning(){ return this.hasOnHitEffectTag(Effect.TAGS.BURNING) }
+    get isStunned(){ return false }
+    get isRooted(){ return false }
+    get isSlowed(){ return this.hasOnHitEffectTag(Effect.TAGS.SLOWED) }
+    get isSilenced(){ return false }
+    get isDisarmed(){ return false }
 }

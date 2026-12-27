@@ -1,4 +1,5 @@
-#game {
+/* Écrit à la main par Selim Boudehane */
+#game-container {
     position: absolute;
     inset: 0;
 }

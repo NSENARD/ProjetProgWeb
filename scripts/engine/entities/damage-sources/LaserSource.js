@@ -1,3 +1,6 @@
+// scripts/engine/entities/damage-sources/LaserSource.js
+
+// Écrit à la main par Baha Zlitni avec l'aide de l'IA pour le rendu
 class LaserSource extends DamageSource {
     static EXHAUSTION_THRESHOLD_FLAT = 20
     static MIN_LAMBDA = 450
@@ -5,6 +8,31 @@ class LaserSource extends DamageSource {
 
     static MIN_WIDTH = 3
     static MAX_WIDTH = 15
+    static BALANCING_WIDTH_SCALE = 0.5
+
+    static ALPHA = 100
+
+    static luminosity(power){
+        return sig(power/LaserSource.ALPHA)
+    }
+
+    static rgb(lambda){
+
+        const RGB = [0, 0, 0]
+        const A = [90, 80, 60]
+        const S = [680, 580, 480]
+
+        for(let i = 0; i < 3; i++){
+            const Si = S[i]
+            const Ai = A[i]
+            const x = (lambda - Si)/Ai * Math.PI/Math.sqrt(3)
+            const s = sig(x)
+
+            RGB[i] = 4*s*(1 - s)
+        }
+
+        return RGB
+    }
 
     constructor({
         id,
@@ -44,7 +72,7 @@ class LaserSource extends DamageSource {
         const multiplier = this.effectiveStats.powerMultiplier ?? 0
         return parentPower*multiplier + localPower
     }
-    get lambda(){ return clamp(LaserSource.MIN_LAMBDA, this.effectiveStats.lambda ?? 1, LaserSource.MAX_LAMBDA) }
+    get lambda(){ return clamp(LaserSource.MIN_LAMBDA, this.effectiveStats.lambda, LaserSource.MAX_LAMBDA) }
     get dps(){ return this.power*LaserSource.MAX_LAMBDA/this.lambda }
     get ray(){ return { x: this.x, y: this.y, vector: this.vector } }
     get exhaustionThreshold(){
@@ -70,19 +98,19 @@ class LaserSource extends DamageSource {
         let target = null
         const ray = this.ray
         for(const entity of entities){
-            // Target only damageable entities.
+            // Cibler uniquement les entités susceptibles de subir des dégâts.
             if(!(entity instanceof DamageableEntity)) 
                 continue
 
-            // Do not target dead entities.
+            // Ignorer les entités mortes.
             if(!entity.isAlive) 
                 continue
 
-            // Do not target parent.
+            // Ignorer l'entité parente.
             if(entity === this.parent) 
                 continue
 
-            // Do not target friendly objects.
+            // Ignorer les objets alliés.
             if(entity.parent === this.parent || entity.ownerId === this.parent.id)
                 continue
 
@@ -105,60 +133,59 @@ class LaserSource extends DamageSource {
         this._isExhausted = this._isExhausted && this.parent.mana < this.exhaustionThreshold
     }
 
-    // Given by ChatGPT.
+    // Écrit à la main par Baha Zlitni
     render(ctx){
         if(!this.isActive) return
-        const WIDTH_SCALING = 0.3
 
-        const lambda = this.lambda
-        const power = this.power
-    
         const { x, y, vector } = this.ray
         const [vx, vy] = vector
 
         if(vx === 0 && vy === 0) return
 
+        const power = this.power
+        const lambda = this.lambda
         const angle = Math.atan2(vy, vx)
 
-        // Calculate visual width based on power.
+        // Calculer la largeur du faisceau à l'écran en fonction de la puissance.
         const width = Math.min(
             LaserSource.MAX_WIDTH,
-            LaserSource.MIN_WIDTH + Math.floor(Math.sqrt(power) * WIDTH_SCALING)
+            LaserSource.MIN_WIDTH + LaserSource.BALANCING_WIDTH_SCALE*Math.floor(Math.sqrt(power))
         )
 
-        // Normalize wavelength between 0 and 1.
-        const t = Math.max(0, Math.min(1,
-            (lambda - LaserSource.MIN_LAMBDA)/(LaserSource.MAX_LAMBDA - LaserSource.MIN_LAMBDA)
-        ))
-
-        // Red -> Orange -> Yellow -> Green -> Cyan -> Blue
-        const hue = Math.round(240 * (1 - t))
-
-        // Extend infinite beams beyond the canvas.
+        // Prolonger les faisceaux de portée infinie au-delà du canevas.
         const beamLength = Number.isFinite(this.beamLength)
             ? this.beamLength
-            : Math.hypot(Game.REFERENCE_WIDTH, Game.REFERENCE_HEIGHT)
+            : Game.INFNITE_LENGTH
+
+        // Calculer la luminosité
+        const L = LaserSource.luminosity(power)
+
+        // Calculer le RGB
+        const RGB = LaserSource.rgb(lambda)
 
         ctx.save()
 
         ctx.translate(Math.round(x), Math.round(y))
         ctx.rotate(angle)
 
-        // Dark outline
-        ctx.fillStyle = `hsl(${hue}, 100%, 30%)`
-        ctx.fillRect(0, -width / 2, beamLength, width)
+        const RGB_B = lum(RGB, L)
+        const RGB_C = lum(RGB_B, 0.25)
+        const RGB_A = [255, 255, 255]
 
-        // Saturated body
         const bodyWidth = Math.max(1, width - 2)
+        const coreWidth = Math.max(1, Math.floor(width*0.3))
 
-        ctx.fillStyle = `hsl(${hue}, 100%, 50%)`
-        ctx.fillRect(0, -bodyWidth / 2, beamLength, bodyWidth)
+        // Contour sombre
+        ctx.fillStyle = `rgb(${RGB_C[0]}, ${RGB_C[1]}, ${RGB_C[2]})`
+        ctx.fillRect(0, -width/2, beamLength, width)
 
-        // Bright core
-        const coreWidth = Math.max(1, Math.floor(width * 0.3))
+        // Corps du faisceau aux couleurs saturées
+        ctx.fillStyle = `rgb(${RGB_B[0]}, ${RGB_B[1]}, ${RGB_B[2]})`
+        ctx.fillRect(0, -bodyWidth/2, beamLength, bodyWidth)
 
-        ctx.fillStyle = `hsl(${hue}, 100%, 82%)`
-        ctx.fillRect(0, -coreWidth / 2, beamLength, coreWidth)
+        // Coeur lumineux
+        ctx.fillStyle = `rgb(${RGB_A[0]}, ${RGB_A[1]}, ${RGB_A[2]})`
+        ctx.fillRect(0, -coreWidth/2, beamLength, coreWidth)
 
         ctx.restore()
     }

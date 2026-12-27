@@ -1,3 +1,6 @@
+// scripts/engine/text/StateText.js
+
+// Fourni par ChatGPT
 class StateText {
     static FONT_SIZE = 12
     static BAR_HEIGHT = 3
@@ -39,7 +42,7 @@ class StateText {
     ]
 
     // ---------------------------------------------------------------------
-    // State selection
+    // Sélection de l'état
     // ---------------------------------------------------------------------
 
     static getActiveState(entity) {
@@ -52,8 +55,8 @@ class StateText {
                 if (effect.isExpired) continue
                 if (!effect.hasTag(state.tag)) continue
 
-                // If multiple effects apply the same state,
-                // display the one that expires last.
+                // Si plusieurs effets appliquent le même état,
+                // afficher celui qui expire en dernier.
                 if (!selected || effect.ttl > selected.ttl)
                     selected = effect
             }
@@ -65,10 +68,10 @@ class StateText {
     }
 
     // ---------------------------------------------------------------------
-    // Rendering
+    // Rendu
     // ---------------------------------------------------------------------
 
-    // Given by ChatGPT
+    // Fourni par ChatGPT
     static render(ctx, entity) {
         const state = StateText.getActiveState(entity)
 
@@ -96,7 +99,7 @@ class StateText {
 
         ctx.save()
 
-        // State label.
+        // Libellé de l'état.
         ctx.font = `bold ${StateText.FONT_SIZE}px monospace`
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
@@ -109,7 +112,7 @@ class StateText {
         ctx.strokeText(state.text, x, textY)
         ctx.fillText(state.text, x, textY)
 
-        // Expiration progress bar.
+        // Barre de progression indiquant le temps restant avant expiration.
         const barWidth = Math.ceil(
             ctx.measureText(state.text).width
         )
@@ -117,7 +120,7 @@ class StateText {
         const barX = Math.round(x - barWidth/2)
         const barHeight = StateText.BAR_HEIGHT
 
-        // Border.
+        // Bordure.
         ctx.fillStyle = "#080A10"
         ctx.fillRect(
             barX - 1,
@@ -126,11 +129,11 @@ class StateText {
             barHeight + 2
         )
 
-        // Background.
+        // Arrière-plan.
         ctx.fillStyle = "#303440"
         ctx.fillRect(barX, barY, barWidth, barHeight)
 
-        // Remaining duration.
+        // Durée restante.
         ctx.fillStyle = state.color
         ctx.fillRect(
             barX,

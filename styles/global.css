@@ -1,23 +1,19 @@
-ul {
-    list-style-type: none;
-    margin: 0;
-    padding: 0;
-}
-button {
-    border: none;
-    background: none;
-    cursor: pointer;
-}
-
+/* Écrit à la main par Selim Boudehane */
 * {
   margin: 0;
   padding: 0;
 }
 
+ul {
+  list-style-type: none;
+}
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
 
 body {
-    margin: 0;
-    padding: 0;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,20 +32,18 @@ body {
     overflow: clip;
 }
 
+img {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.central-container > section[hidden] {
+    display: none !important;
+}
+
 
 header {
   text-align: center;
-}
-
-.border{
-  background-color: var(--line);
-  color : var(--paper);
-  border-radius : 999px; /* pill shape */
-  padding: 12px 16px;
-  font-family: bits;
-  display: inline-block;
-  text-shadow: 2px 2px black;
-
 }
 
 @font-face{

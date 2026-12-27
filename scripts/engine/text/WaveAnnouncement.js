@@ -1,6 +1,6 @@
 // scripts/engine/text/WaveAnnouncement.js
 
-// Given by ChatGPT
+// Fourni par ChatGPT
 class WaveAnnouncement {
     static render(ctx, waves) {
         const progress = waves.intermissionProgress
@@ -23,7 +23,7 @@ class WaveAnnouncement {
         ctx.lineJoin = "round"
         ctx.strokeStyle = "#080A22"
 
-        // Offset the colored layer by a few pixels for an arcade-style shadow.
+        // Décaler la couche colorée de quelques pixels pour créer une ombre de style arcade.
         ctx.font = '42px "Arcade Normal", monospace'
         ctx.lineWidth = 8
         ctx.strokeText(title, 0, 5)
@@ -33,7 +33,7 @@ class WaveAnnouncement {
         ctx.fillStyle = "#FFFFFF"
         ctx.fillText(title, 0, 0)
 
-        // Pixel sparks spread out from both ends of the title.
+        // Des étincelles pixelisées jaillissent des deux extrémités du titre.
         const offset = Math.round(ctx.measureText(title).width / 2 + 20 + phase * 16)
         ctx.fillStyle = accent
         for (const side of [-1, 1]) {

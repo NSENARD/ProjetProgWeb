@@ -1,6 +1,8 @@
-// scripts/ui/in-game/hud.js
+// scripts/ui/in-game/HUD.js
 
-// Handmade
+// Architecture conçue par Baha Zlitni.
+// Implémentation réalisée par Selim Boudehane. 
+// Relu par Senard Noé.
 class HUD {
     static FPS = 24
     static INTERVAL = 1000/HUD.FPS
@@ -40,6 +42,12 @@ class HUD {
 
     show(){ 
         this._root.hidden = false 
+        // Initialiser les valeurs mises à jour par les événements avant le premier événement de la partie.
+        this.waveLevelCounter.innerText = `WAVE ${this._game.obstacleWaveSystem.level}`
+        this.obstaclesDestroyedCounter.innerText = this.player.obstaclesDestroyed
+        this.damageDealtCounter.innerText = Math.round(this.player.damageDealt)
+        this.damageReceivedCounter.innerText = Math.round(this.player.damageReceived)
+        this.updateLevel()
         this.update(true) 
     }
     hide(){ this._root.hidden = true }
@@ -73,10 +81,11 @@ class HUD {
     }
 
     bindDom(){
-        // Effects queue.
+        // File des effets.
         this.effectsQueue = document.getElementById("player-effects-queue")
+        this.effectsQueue.replaceChildren()
 
-        // Common stats.
+        // Statistiques générales.
         this.commonStatsLabels = {}
         for(const commonStat in HUD.COMMON_STATS){
             this.commonStatsLabels[commonStat] = document.getElementById(`player-${commonStat}-stat-label`)
@@ -91,17 +100,17 @@ class HUD {
             }
         }
 
-        // Level.
+        // Niveau.
         this.levelLabel = document.getElementById("player-level-label")
 
-        // Top score bar.
+        // Barre de score en haut de l'écran.
         this.distanceTraveledCounter = document.getElementById("player-distance-traveled-counter")
         this.obstaclesDestroyedCounter = document.getElementById("player-obstacles-destroyed-counter")
         this.waveLevelCounter = document.getElementById("player-wave-level-counter")
         this.damageDealtCounter = document.getElementById("player-damage-dealt-counter")
         this.damageReceivedCounter = document.getElementById("player-damage-received-counter")
         
-        // Abilities.
+        // Compétences.
         this.playerQAbilityCounter = document.getElementById("player-q-ability-counter")
         this.playerEAbilityCounter = document.getElementById("player-e-ability-counter")
         this.playerRAbilityCounter = document.getElementById("player-r-ability-counter")
@@ -114,7 +123,7 @@ class HUD {
         this.playerRAbilityHotkeyLabel = document.getElementById("player-e-ability-hotkey-label")
         this.playerRAbilityHotkeyLabel = document.getElementById("player-r-ability-hotkey-label")
 
-        // Debug container
+        // Conteneur des informations de débogage
         this.debugInfoContainer = document.getElementById("debug-info-container")
         this.fpsCounterLabel = document.getElementById("fps-counter-label")
         this.timeScaleCounterLabel = document.getElementById("time-scale-counter-label")
@@ -212,7 +221,7 @@ class HUD {
     updateEffects(){
         const player = this.player
 
-        // Create missing effect elements.
+        // Créer les éléments d'affichage qui manquent pour les effets actifs.
         for(const [id, effect] of player.effects){
             if(effect.isExpired) continue
 
@@ -220,7 +229,7 @@ class HUD {
                 this.createEffectElement(id)
         }
 
-        // Update or remove existing effect elements.
+        // Mettre à jour ou supprimer les éléments d'affichage des effets existants.
         for(const [id, element] of this._effectsElements){
             const effect = player.effects.get(id)
 
@@ -240,7 +249,7 @@ class HUD {
     updateAbilities(){
         const player = this._game.player
 
-        // Q Ability
+        // Compétence Q
         const remainingCooldownQ = player.remainingCooldownQ
         const cooldownProgressQ = 1 - player.cooldownProgressQ
 
@@ -258,7 +267,7 @@ class HUD {
             this.playerQAbilityProgressLayer.style.height = `${cooldownProgressQ * 100}%`
         }
 
-        // E Ability
+        // Compétence E
         const remainingCooldownE = player.remainingCooldownE
         const cooldownProgressE = 1 - player.cooldownProgressE
 
@@ -276,7 +285,7 @@ class HUD {
             this.playerEAbilityProgressLayer.style.height = `${cooldownProgressE * 100}%`
         }
 
-        // R Ability
+        // Compétence R
         const remainingCooldownR = player.remainingCooldownR
         const cooldownProgressR = 1 - player.cooldownProgressR
 

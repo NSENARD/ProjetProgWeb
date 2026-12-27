@@ -1,5 +1,6 @@
 // scripts/engine/entities/Bullet.js
 
+// Écrit à la main par Baha Zlitni, relu par Senard Noé
 class Bullet extends Projectile {
     static DEFAULT_WIDTH = 6
     static DEFAULT_HEIGHT = 12
@@ -11,6 +12,7 @@ class Bullet extends Projectile {
         y,
         vector,
         baseStats,
+        onHitEffects,
         isCritical = false
     }) {
         super({
@@ -22,6 +24,7 @@ class Bullet extends Projectile {
             height: Bullet.DEFAULT_HEIGHT,
             vector,
             baseStats,
+            onHitEffects,
             hitbox: {
                 x: 0,
                 y: 0,

@@ -1,3 +1,6 @@
+// scripts/engine/entities/GameObject.js
+
+// Écrit à la main par Baha Zlitni et Senard Noé
 class GameObject {
     constructor({ id, baseStats, baseTags = [] }){
         this._id = id
@@ -23,8 +26,18 @@ class GameObject {
         this.applyEffects()
     }
     
+    // Écrit à la main par Baha Zlitni
     addEffect(effect){
-        // Apply tenacity.
+        if(effect.hasTag(Effect.TAGS.BURNING) && this.isImmuneToBurnDamage) return false
+
+        // Les impacts rapprochés prolongent la brûlure sans retarder la prochaine application de dégâts.
+        const current = this.effects.get(effect.id)
+        if(current && effect.damageOverTime?.source){
+            current.refresh()
+            return true
+        }
+
+        // Appliquer la ténacité.
         let duration = effect.duration
         if(effect.family === Effect.FAMILIES.CROWD_CONTROL){
             const tenacity = this.effectiveStats.tenacity ?? 0
@@ -50,6 +63,8 @@ class GameObject {
         }
         if(dirty) this.applyEffects()
     }
+
+    // Écrit à la main par Baha Zlitni et Senard Noé
     applyEffects(){
         const mods = {}
 
@@ -91,7 +106,7 @@ class GameObject {
         if (expired) this.applyEffects()
     }
 
-    // Predicats.
+    // Prédicats.
     hasStat(stat){ return this._baseStats[stat] !== undefined }
     hasEffect(id){ 
         const effect = this.effects.get(id)
@@ -110,22 +125,21 @@ class GameObject {
     get isImmuneToCrowdControl(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_CROWD_CONTROL) }
     get isImmuneToPhysicalDamage(){ return true }
     get isImmuneToMagicDamage(){ return true }
-    get isBurning(){ return this.hasEffectTag(Effect.TAGS.BURNING) }
+    get isImmuneToBurnDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_BURN_DAMAGE) }
+    get isBurning(){ return this.hasEffectTag(Effect.TAGS.BURNING) && !this.isImmuneToBurnDamage }
     get isStunned(){ return this.hasEffectTag(Effect.TAGS.STUNNED) }
     get isRooted(){ return this.hasEffectTag(Effect.TAGS.ROOTED) }
     get isSlowed(){ return this.hasEffectTag(Effect.TAGS.SLOWED) }
     get isSilenced(){ return this.hasEffectTag(Effect.TAGS.SILENCED) }
     get isDisarmed(){ return this.hasEffectTag(Effect.TAGS.DISARMED) }
 
-    // Suppression penetrates crowd control immunity!
+    // La suppression ignore l'immunité aux effets de contrôle !
     get isSuppressed(){ return this.hasEffectTag(Effect.TAGS.SUPPRESSED) }
 
     get canMove(){ return !this.isRooted && !this.isStunned && !this.isSuppressed }
     get canAttack(){ return false }
     get canCast(){ return false }
-    get isExplodable(){ return false }
 
     canTakeDamage(damageType){ return false }
     canCollideWith(entity){ return false }
-
 }

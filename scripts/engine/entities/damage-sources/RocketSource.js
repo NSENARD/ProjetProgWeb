@@ -1,5 +1,6 @@
 // scripts/engine/entities/damage-sources/RocketSource.js
 
+// Écrit à la main par Baha Zlitni
 class RocketSource extends DamageSource {
     constructor({
         id,
@@ -7,7 +8,8 @@ class RocketSource extends DamageSource {
         x = 0.5,
         y = 0,
         angle = 0,
-        baseStats = {}
+        onHitEffects,
+        baseStats = {},
     }) {
         super({
             id,
@@ -15,15 +17,16 @@ class RocketSource extends DamageSource {
             x,
             y,
             angle,
+            onHitEffects,
 
             baseStats: {
-                power: 0,
+                power: 100,
                 abilityHaste: 0,
-                powerMultiplier: 1,
+                powerMultiplier: 1.25,
                 abilityHasteMultiplier: 1,
                 rocketManaConsumption: 40,
                 rocketTerminalSpeed: 600,
-                rocketAngularSpeed: Rocket.DEFAULT_ANGULAR_SPEED,
+                rocketomega: Rocket.DEFAULT_ANGULAR_SPEED,
                 rocketFuelConsumption: 280,
                 rocketAcceleration: 1200,
                 rocketFuel: 600,
@@ -77,7 +80,7 @@ class RocketSource extends DamageSource {
         const { x, y } = this.position
         const vector = this.vector
 
-        // Rockets can critically strike despite using magic power!
+        // Les roquettes peuvent infliger des coups critiques même si elles utilisent la puissance magique !
         const criticalChance = clamp(0, parent.effectiveStats.criticalChance ?? 0, 1)
         const criticalDamage = parent.effectiveStats.criticalDamage ?? 2
         const critical = Math.random() < criticalChance
@@ -88,7 +91,7 @@ class RocketSource extends DamageSource {
             size: this.effectiveStats.rocketSize,
             fuel: this.effectiveStats.rocketFuel,
             terminalSpeed: this.effectiveStats.rocketTerminalSpeed,
-            angularSpeed: this.effectiveStats.rocketAngularSpeed,
+            omega: this.effectiveStats.rocketomega,
             fuelConsumption: this.effectiveStats.rocketFuelConsumption,
             acceleration: this.effectiveStats.rocketAcceleration,
             slowResistance: 0,
@@ -99,6 +102,7 @@ class RocketSource extends DamageSource {
 
         spawn({
             ownerId: parent.id,
+            onHitEffects: this.onHitEffects,
             x,
             y,
             vector,

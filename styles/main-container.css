@@ -1,4 +1,9 @@
-.main-menu{
+/* Écrit à la main par Selim Boudehane */
+#main-container, .menu-page {
+    background: #080d20 url("../assets/images/backgrounds/main-container/background.jpg") center / cover no-repeat;
+}
+
+#main-container {
     z-index: 1;
     overflow: hidden;
     display: flex;
@@ -22,7 +27,22 @@
 }
 
 
-.nv-style li button {
+.menu-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    gap: 3cqw;
+    color: white;
+    font: min(18px, 2.5cqw) "Arcade Normal", monospace;
+}
+
+.back-button {
+    max-width: 25%;
+}
+
+.nv-style li button, .back-button {
     padding: min(20px, 2.5cqw) 0;
     width: 100%;
     background-color: transparent;
@@ -35,7 +55,7 @@
     border-width: 10px;
 }
 
-.nv-style li button:hover {
+.nv-style li button:hover, .back-button:hover {
     background-color: rgb(111, 0, 255);
     color: cadetblue;
     border-color: cadetblue;
@@ -58,9 +78,3 @@
     position: absolute;
 }
 
-.background-image {
-  position: absolute;
-  width: 100%;
-  height: 108%;
-  z-index: 1;
-}

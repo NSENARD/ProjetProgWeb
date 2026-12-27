@@ -1,5 +1,6 @@
-// scripts/engine/damage-sources/BulletSource.js
+// scripts/engine/entities/damage-sources/BulletSource.js
 
+// Écrit à la main par Baha Zlitni
 class BulletSource extends DamageSource {
     constructor({
         id,
@@ -7,6 +8,7 @@ class BulletSource extends DamageSource {
         x = 0.5,
         y = 0,
         angle = 0,
+        onHitEffects,
         baseStats = {}
     }) {
         super({
@@ -15,9 +17,10 @@ class BulletSource extends DamageSource {
             x,
             y,
             angle,
+            onHitEffects,
 
             baseStats: {
-                spread: Math.PI/18, // 10DEG
+                spread: Math.PI/18, // 10 degrés
                 damage: 0,
                 damageMultiplier: 1,
                 ...baseStats
@@ -57,6 +60,7 @@ class BulletSource extends DamageSource {
 
             spawn({
                 ownerId: this.parent.id,
+                onHitEffects: this.onHitEffects,
 
                 x,
                 y,

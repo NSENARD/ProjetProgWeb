@@ -1,7 +1,8 @@
-// scripts/engine/damage-sources/DamageSource.js
+// scripts/engine/entities/damage-sources/DamageSource.js
 
+// Écrit à la main par Baha Zlitni
 class DamageSource extends GameObject {
-    constructor({ id, parent, x, y, angle = 0, baseStats = {} }) {
+    constructor({ id, parent, x, y, angle = 0, baseStats = {}, onHitEffects = [] }) {
         super({ id, baseStats })
 
         if(!(parent instanceof ArmedEntity))
@@ -11,11 +12,27 @@ class DamageSource extends GameObject {
         this._x = x
         this._y = y
         this._relativeAngle = angle
+
+        this._onHitEffects = new Map()
+        for(const effect of onHitEffects)
+            this.addOnHitEffect(effect)
     }
 
     get parent(){ return this._parent }
+    get onHitEffects(){ return this._onHitEffects.values() }
+    removeOnHitEffect(id){ this._onHitEffects.delete(id) }
+    addOnHitEffect(effect){ this._onHitEffects.set(effect.id, effect) }
+    clearOnHitEffects(){ this._onHitEffects.clear() }
 
-    // Transform
+    update(dt){
+        super.update(dt)
+        for(const effect of this.onHitEffects){
+            effect.update(dt)
+            if(effect.isExpired) this.removeOnHitEffect(effect.id)
+        }
+    }
+
+    // Transformation
     get relativeX(){ return this._x }
     get relativeY(){ return this._y }
     get relativePosition(){ return { x: this._x, y: this._y } }
@@ -37,7 +54,7 @@ class DamageSource extends GameObject {
         return [ Math.cos(angle), Math.sin(angle) ]
     }
 
-    // Attack permissions
+    // Autorisations d'attaque
     get canAttack() {
         return this.parent.canAttack
             && !this.isStunned

@@ -1,33 +1,29 @@
 // scripts/engine/entities/meteorites/Meteorite.js
 
+// Écrit à la main par Senard Noé et … 
 class Meteorite extends Obstacle {
     static DEFAULT_SIZE = 1
     static DEFAULT_WIDTH = 60
     static DEFAULT_HEIGHT = 60
 
-    // Resolve subclasses after their scripts have loaded.
+    // Résoudre les références aux sous-classes une fois leurs scripts chargés.
     static get CLASSES(){
         return {
-            [RockyMeteorite.TYPE]: RockyMeteorite,
-            [MetallicMeteorite.TYPE]: MetallicMeteorite,
-            [CrystalMeteorite.TYPE]: CrystalMeteorite,
-            [VolcanicMeteorite.TYPE]: VolcanicMeteorite
+            "rocky": RockyMeteorite,
+            "metallic": MetallicMeteorite,
+            "crystal": CrystalMeteorite,
+            "volcanic": VolcanicMeteorite
         }
     }
 
     static create(type, config) {
-        const classes = this.CLASSES
-        if (!Object.hasOwn(classes, type))
-            throw new Error(`Unknown meteorite type: ${type}`)
-
-        return new classes[type](config)
+        return new this.CLASSES[type](config)
     }
 
+    // Idée de Baha Zlitni. Valeurs ajustées par ChatGPT.
     static getBaseStats(size = this.DEFAULT_SIZE, level = 1) {
-        if (!Number.isFinite(size) || size <= 0)
-            throw new RangeError("Meteorite size must be positive.")
-        if (!Number.isInteger(level) || level < 1)
-            throw new RangeError("Meteorite level must be a positive integer.")
+        if (size <= 0) throw new RangeError("Meteorite size must be positive.")
+        if (level < 1) throw new RangeError("Meteorite level must be a positive integer.")
 
         const base = this.STATS
         const n = level - 1
@@ -37,7 +33,7 @@ class Meteorite extends Obstacle {
             ...base,
             size,
             maxHp: base.maxHp * mass * (1 + 0.075 * n + 0.002 * n ** 2),
-            // Smaller meteorites travel faster, with a bounded speed boost for tiny ones.
+            // Les petites météorites se déplacent plus vite, mais le bonus de vitesse est plafonné pour les plus petites.
             speed: base.speed * (2 / (1 + size)) * (1 + 0.4 * n / (n + 15)),
             xpReward: Math.round(base.xpReward * mass * (1 + 0.08 * n)),
             hpRegen: 0,
@@ -48,21 +44,22 @@ class Meteorite extends Obstacle {
         return stats
     }
 
+    static getBaseTags(level){ return [] }
+
     constructor({
-        id, x, y, size, level = 1, vector = [0, 1], isDebris = false,
-        width = new.target.DEFAULT_WIDTH, height = new.target.DEFAULT_HEIGHT,
-        baseStats, baseTags = []
+        id, x, y, size, level = 1, vector = [0, 1], isDebris = false, baseStats = null
     }) {
         super({
-            id, x, y, width, height, vector,
+            id, x, y, size, vector,
             baseStats: baseStats ?? new.target.getBaseStats(size, level),
-            baseTags,
+            baseTags: new.target.getBaseTags(level),
+            width: new.target.DEFAULT_WIDTH,
+            height: new.target.DEFAULT_HEIGHT,
+            spriteSrc: `obstacles/${new.target.TYPE}-meteorite`,
             shape: "circle"
         })
         this._isDebris = isDebris
         this._level = level
-        // Stable phase in radians, including for meteorites spawned in the same tick.
-        this._trailPhase = (Number(id) || 0)*2.4
 
         this._emitters.push(new TrailEmitter({
             source: this,
@@ -75,19 +72,15 @@ class Meteorite extends Obstacle {
     get isDebris(){ return this._isDebris }
     get level(){ return this._level }
 
-    // Proposed by ChatGPT
-    get particleScale(){
-        return clamp(0.25, 2*this.radius/(Meteorite.DEFAULT_WIDTH*this.constructor.DEFAULT_SIZE), 1.75)
-    }
-
-    // Proposed by ChatGPT
+    // Proposé par ChatGPT
     get trailIntensity(){
         if(this.isRemoved || !this.isAlive) return 0
         const speed = clamp(0, this.speed/Math.max(1, this.constructor.STATS.speed), 1.5)
-        return Math.sqrt(this.particleScale)*(0.65 + 0.35*speed)
+        return 0.65 + 0.35*speed
     }
 
-    get trailProps(){ return null }
-    get explosionProps(){ return null }
-    get isExplodable(){ return true }
+    get power(){ return this.effectiveStats.power ?? 0 }
+    get emission(){ return null }
+
+    get volume(){ return (4/3)*Math.PI*this.radius**3 }
 }

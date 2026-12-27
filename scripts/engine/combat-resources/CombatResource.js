@@ -1,3 +1,6 @@
+// scripts/engine/combat-resources/CombatResource.js
+
+// Écrit à la main par Baha Zlitni
 class CombatResource {
     constructor(amount, capacityGetter = () => 0, regenGetter = () => 0) {
         this._regenGetter = regenGetter

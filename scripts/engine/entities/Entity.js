@@ -1,12 +1,13 @@
 // scripts/engine/entities/Entity.js
 
+// Écrit à la main par Baha Zlitni et Senard Noé
 class Entity extends GameObject {
     static detectCollision(entityA, entityB) {
         if (!entityA.canCollideWith(entityB) || !entityB.canCollideWith(entityA)) return false
         return detectCollision(entityA.hitbox, entityB.hitbox)
     }
 
-    constructor({ id, x, y, width, height, vector, baseStats, baseTags, hitbox, shape }){
+    constructor({ id, x, y, width, height, vector, baseStats, baseTags, hitbox, shape, spriteSrc = null }){
         super({ id, baseStats: { size: 1, ...baseStats }, baseTags })
         this._hitboxRect = hitbox
         this._shape = shape
@@ -16,8 +17,10 @@ class Entity extends GameObject {
         this._baseHeight = height
         this.vector = vector
         this._age = 0
-
         this._emitters = []
+
+        this._sprite = null
+        this.spriteSrc = spriteSrc
     }
 
     canCollideWith(entity){
@@ -32,7 +35,7 @@ class Entity extends GameObject {
         this._angle = length === 0 ? 0 : Math.atan2(dy, dx) + Math.PI/2
     }
 
-    // Calculate through the effect then bake the attribute.
+    // Calculer la valeur de l'attribut en tenant compte des effets, puis la mémoriser.
     get x(){ return this._x }
     get y(){ return this._y }
     get position(){ return { x: this.x, y: this.y } }
@@ -40,10 +43,24 @@ class Entity extends GameObject {
     get width(){ return this._baseWidth*this.size }
     get height(){ return this._baseHeight*this.size }
     get radius(){ return Math.min(this.width, this.height)/2 }
-
     get emitters(){ return this._emitters }
 
-    // The speed stat remains available to the HUD even when the entity is idle.
+    get spriteSrc(){ return this._sprite ? this._sprite.src : null }
+    set spriteSrc(src){
+        if(src === this.spriteSrc) return
+        if(!src) this._sprite = null
+        else {
+            this._sprite ??= new Image()
+            this._sprite.src = `./assets/images/${src}.png`
+        }
+    }
+    get sprite(){ return this._sprite }
+
+    get onDestructionConfig(){ return null }
+    get onImpactConfig(){ return null }
+    get trailProps(){ return null }
+
+    // La vitesse reste accessible au HUD même lorsque l'entité est immobile.
     get speed(){
         if(this._vector[0] === 0 && this._vector[1] === 0) return 0
         return Math.max(0, this.effectiveStats.speed ?? 0)
@@ -53,17 +70,17 @@ class Entity extends GameObject {
         return [this._vector[0]*speed, this._vector[1]*speed]
     }
 
-    // Independent of effects.
+    // Indépendant des effets.
     get vector(){ return [ ...this._vector] }
     get angle(){ return this._angle }
 
-    // Sprite coordinates run from (0, 0) at the top left to (1, 1) at the bottom right.
+    // Les coordonnées du sprite vont de (0, 0) en haut à gauche à (1, 1) en bas à droite.
     localToWorld(x, y) {
         const dx = (x - 0.5)*this.width
         const dy = (y - 0.5)*this.height
 
-        // The sprite faces up, so its rotation is the heading plus PI/2.
-        // A stationary sprite has angle zero.
+        // Le sprite pointe vers le haut. On ajoute donc π/2 à l'angle de déplacement pour obtenir sa rotation.
+        // L'angle d'un sprite immobile est nul.
         const [vx, vy] = this._vector
         const cos = vx === 0 && vy === 0 ? 1 : -vy
         const sin = vx
@@ -105,7 +122,7 @@ class Entity extends GameObject {
         }
     }
 
-    // Simulation age in milliseconds. Pauses and time scaling follow the game loop.
+    // Temps de simulation écoulé en millisecondes, compte tenu des pauses et du facteur de vitesse du jeu.
     get age(){ return this._age }
     update(dt){
         super.update(dt)

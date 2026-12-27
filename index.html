@@ -5,26 +5,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <link rel="stylesheet" href="./styles/global.css" />
-    <link rel="stylesheet" href="./styles/game.css" />
-    <link rel="stylesheet" href="./styles/main-menu.css" />
+    <link rel="stylesheet" href="./styles/game-container.css" />
+    <link rel="stylesheet" href="./styles/main-container.css" />
     <link rel="stylesheet" href="./styles/hud.css" />
+    <link rel="stylesheet" href="./styles/game-dialog.css" />
+    <link rel="stylesheet" href="./styles/skins-container.css" />
 
     <title>Arcade Game</title>
 </head>
 <body>
     <div class="central-container">
-        <div id="main-menu" class="main-menu">
-            <img src="./assets/images/backgrounds/main-menu/background.jpg" class="background-image" alt="">
+        <!-- Écrit à la main par Selim Boudehane -->
+        <section id="main-container">
             <ul class="nv-style">
-                <li><button id="main-menu.play-button">Play</button></li>
-                <li><button id="main-menu.settings-button">Settings</button></li>
-                <li><button id="main-menu.exit-button">Exit</button></li>
+                <li><button id="main-container.play-button">Play</button></li>
+                <li><button id="main-container.settings-button">Settings</button></li>
+                <li><button id="main-container.skins-button">Skins</button></li>
             </ul>
-            <p class="subtitle">Projet réalisé par ZLITNI Baha, BOUDEHANE Selim, Senard Noé.</p>
-        </div>
+            <p class="subtitle">Projet realise par ZLITNI Baha, BOUDEHANE Selim and SENARD Noe.</p>
+        </section>
 
-        <div id="game">
+        <!-- Écrit à la main par Selim Boudehane -->
+        <section id="skins-container" class="menu-page" hidden>
+            <h1>Skins</h1>
+            <div id="skins-container-skin-preview-container">
+                <img id="skins-container-skin-preview-img" alt="" />
+            </div>
+            <div id="skins-container-grid"></div>
+            <button class="back-button" id="skins-container.go-back-button">Back</button>
+        </section>
+
+        <section id="settings-container" class="menu-page" hidden>
+            <h1>Settings</h1>
+            <button class="back-button" id="settings-container.go-back-button">Back</button>
+        </section>
+
+        <!-- Écrit à la main par Selim Boudehane avec l'aide de Baha Zlitni -->
+        <section id="game-container" hidden>
             <canvas id="game-canvas" width="800" height="600"></canvas>
+            <audio id="game-audio"></audio>
+            <audio id="game-music"></audio>
 
             <div id="game-ui">
                 <div id="debug-info-container">
@@ -141,16 +161,60 @@
                     </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Écrit à la main par Selim Boudehane -->
+            <div id="game-dialog">
+                <div id="game-dialog-container">
+                    <div class="game-dialog-floating-square" id="game-dialog-floating-square-1"></div>
+                    <div class="game-dialog-floating-square" id="game-dialog-floating-square-2"></div>
+                    <div class="game-dialog-floating-square" id="game-dialog-floating-square-3"></div>
+                    <div class="game-dialog-floating-square" id="game-dialog-floating-square-4"></div>
+
+                    <h2 id="game-dialog-title"></h2>
+
+                    <div id="game-dialog-info-container">
+                        <div id="game-dialog-final-score-label-container">
+                            <span class="game-dialog-final-score-wing" id="game-dialog-final-score-label-left-wing"></span>
+                            <h3 id="game-dialog-final-score-label">Final Score</h3>
+                            <span class="game-dialog-final-score-wing" id="game-dialog-final-score-label-right-wing"></span>
+                        </div>
+                        <div id="game-dialog-score-container">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <path fill="#ffac24" d="M7 0H9V2H10V6H14V7H16V9H14V10H10V14H9V16H7V14H6V10H2V9H0V7H2V6H6V2H7Z"/>
+                                <path fill="#ffda48" d="M7 1H9V7H15V9H9V15H7V9H1V7H7Z"/>
+                            </svg>
+
+                            <p id="game-dialog-score-count">0</p>
+                            
+                            <svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 16 16" shape-rendering="crispEdges">
+                                <path fill="#ffac24" d="M7 0H9V2H10V6H14V7H16V9H14V10H10V14H9V16H7V14H6V10H2V9H0V7H2V6H6V2H7Z"/>
+                                <path fill="#ffda48" d="M7 1H9V7H15V9H9V15H7V9H1V7H7Z"/>
+                            </svg>
+                        </div>
+                        <p id="game-dialog-wave-label">WAVE 1</p>
+                    </div>
+   
+                    <div id="game-dialog-buttons-container">
+                        <div>
+                            <button id="game-dialog-action-button"></button>
+                        </div>
+                        <div>
+                            <button id="game-dialog-main-container-button">Main Menu</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script src="./scripts/utils.js"></script>
-    <script src="./scripts/ui/menus/main-menu.js"></script>
 
+    <script src="./scripts/ui/in-game/GameDialog.js"></script>
     <script src="./scripts/math/probability.js"></script>
     <script src="./scripts/math/geometry.js"></script>
-    <script src="./scripts/engine/Sprite.js"></script>
-    <script src="./scripts/engine/Effect.js"></script>
+    <script src="./scripts/graphics.js"></script>
+    <script src="./scripts/engine/effects/Effect.js"></script>
+    <script src="./scripts/engine/effects/OnHitEffect.js"></script>
     <script src="./scripts/engine/combat-resources/CombatResource.js"></script>
     <script src="./scripts/engine/entities/GameObject.js"></script>
     <script src="./scripts/engine/entities/Entity.js"></script>
@@ -180,16 +244,24 @@
     <script src="./scripts/engine/text/StateText.js"></script>
     <script src="./scripts/engine/text/CombatTextSystem.js"></script>
     <script src="./scripts/engine/text/WaveAnnouncement.js"></script>
-    <script src="./scripts/engine/EffectVisuals.js"></script>
-    <script src="./scripts/ui/in-game/hud.js"></script>
+    <script src="./scripts/ui/in-game/HUD.js"></script>
     <script src="./scripts/engine/ObstacleWaveSystem.js"></script>
     <script src="./scripts/engine/particles/ParticlePalette.js"></script>
     <script src="./scripts/engine/particles/Particle.js"></script>
     <script src="./scripts/engine/particles/TrailEmitter.js"></script>
     <script src="./scripts/engine/particles/ExplosionEmitter.js"></script>
     <script src="./scripts/engine/particles/ParticleSystem.js"></script>
+    <script src="./scripts/engine/GameAudio.js"></script>
     <script src="./scripts/engine/Game.js"></script>
     <script src="./scripts/engine/graphics.js"></script>
 
+    <script src="./scripts/ui/containers/Container.js"></script>
+    <script src="./scripts/ui/containers/ContainerManager.js"></script>
+    <script src="./scripts/ui/containers/GameContainer.js"></script>
+    <script src="./scripts/ui/containers/MainContainer.js"></script>
+    <script src="./scripts/ui/containers/SkinsContainer.js"></script>
+    <script src="./scripts/ui/containers/SettingsContainer.js"></script>
+
+    <script src="./scripts/main.js"></script>
 </body>
 </html>

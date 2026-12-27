@@ -1,16 +1,17 @@
 // scripts/engine/text/DamageText.js
 
-// Handmade
+// Écrit à la main par Baha Zlitni avec l'aide de l'IA pour le rendu
 class DamageText extends FloatingText {
+    // Proposé par ChatGPT
+    static FONT_SIZE = 18
+    static MIN_DAMAGE_THRESHOLD = 0.1
     static COLORS = {
         physical: "#FF5252",
         magic: "#42BFFF",
         true: "#E5E7EB"
     }
 
-    static FONT_SIZE = 18
-    static MIN_DAMAGE_THRESHOLD = 0.1
-
+    // Écrit à la main
     constructor({ target, amount, type, critical = false }) {
         super({ target })
         this._amount = amount
@@ -18,18 +19,20 @@ class DamageText extends FloatingText {
         this._critical = critical
     }
 
+    // Écrit à la main
     get amount(){ return this._amount }
     get type(){ return this._type }
     get critical(){ return this._critical }
     get color(){ return DamageText.COLORS[this.type] ?? "#FFFFFF" }
 
-    // Handmade
+    // Écrit à la main
     get text() {
+        if(this.amount < 1e-8) return ""
         if (this.amount < 0.1) return `<0.1`
         return String(format(this.amount, this.amount < 1 ? 2 : this.amount < 10 ? 1 : 0))
     }
 
-    // Given by ChatGPT
+    // Fourni par ChatGPT
     renderContent(ctx) {
         const text = this.text
         const fontSize = DamageText.FONT_SIZE

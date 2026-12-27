@@ -1,5 +1,6 @@
-// Given by ChatGPT
+// scripts/engine/text/XPText.js
 
+// Écrit à la main par Baha Zlitni avec l'aide de l'IA pour le rendu
 class XPText extends FloatingText {
     static COLOR = "#C084FC"
     static FONT_SIZE = 14

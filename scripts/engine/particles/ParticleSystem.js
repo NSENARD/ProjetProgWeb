@@ -1,6 +1,6 @@
-// scripts/
+// scripts/engine/particles/ParticleSystem.js
 
-// Handmade
+// Écrit à la main par Senard Noé, relu par Baha Zlitni
 class ParticleSystem {
     constructor(){
         this._emitters = new Map()
@@ -17,9 +17,10 @@ class ParticleSystem {
 
     removeEmitters(id){ this._emitters.delete(id) }
 
-    explode({ x, y, explosionProps }){
-        if(explosionProps)
-            ExplosionEmitter.explode({ x, y, props: explosionProps }, this._spawn)
+    explode({ x, y, emission }){
+        if(!emission) return
+        for(const explosion of emission)
+            ExplosionEmitter.explode({ x, y, explosion }, this._spawn)
     }
 
     clear(){
@@ -28,13 +29,13 @@ class ParticleSystem {
     }
 
     update(dt){
-        // Update all particles
+        // Mettre à jour toutes les particules.
         for(const particle of this._particles) particle.update(dt)
         
-        // Cleanup expired particles
+        // Supprimer les particules dont la durée de vie est écoulée.
         this._particles = this._particles.filter(particle => !particle.isExpired)
 
-        // Update all emitters
+        // Mettre à jour tous les émetteurs.
         for(const emitters of this._emitters.values()){
             for(const emitter of emitters) 
                 emitter.update(dt, this._spawn)

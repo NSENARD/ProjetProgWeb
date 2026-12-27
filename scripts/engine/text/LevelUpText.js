@@ -1,3 +1,6 @@
+// scripts/engine/text/LevelUpText.js
+
+// Écrit à la main par Baha Zlitni avec l'aide de l'IA pour le rendu
 class LevelUpText extends FloatingText {
     static COLOR = "#FFD700"
     static FONT_SIZE = 18
@@ -10,6 +13,7 @@ class LevelUpText extends FloatingText {
 
     get level(){ return this._level }
 
+    // Fourni par ChatGPT
     renderContent(ctx) {
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"

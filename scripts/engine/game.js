@@ -1,38 +1,42 @@
 // scripts/engine/Game.js
 
-// Handmade
+// Entièrement écrit à la main par Baha Zlitni, Senard Noé et Selim Boudehane
 class Game {
-    static FPS = 240
+    static FPS = 1000
     static REFERENCE_WIDTH = 800
     static REFERENCE_HEIGHT = 600
-
-    static SHOCKWAVE_SPEED = 500
+    static INFNITE_LENGTH = Math.hypot(Game.REFERENCE_WIDTH, Game.REFERENCE_HEIGHT)
 
     static TIME_SCALES = [0.01, 0.025, 0.05, 0.1, 0.15, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5, 10]
     static ORIGINAL_TIME_SCALE_INDEX = 8
 
+
+    // Écrit à la main par Baha Zlitni
     static resistanceMultiplier(r, p = 0, fp = 0){
         return 100/(100 + Math.max(0, r*(1 - p) - fp))
     }
 
+    // Écrit à la main par Baha Zlitni
     static abilityHasteMultiplier(abilityHaste){
         return 100/(100 + Math.max(0, abilityHaste))
     }
 
-    constructor() {
+    // Écrit à la main par Baha Zlitni, Senard Noé et Selim Boudehane
+    constructor(settings) {
+        this.settings = settings
+
         this.idCounter = 0
+
+        this.backgroundImage = null
+        this.player = null
 
         this.canvas = null
         this.ctx = null
-        this.backgroundImage = null
-        this.player = null
-        this.playerSprite = null
-        this.playerSpriteSrc = null
 
         this.entities = []
         this.explosions = []
-        this.sprites = new Map()
         this.particleSystem = new ParticleSystem()
+        this.audio = null
 
         this.isRunning = false
         this.intervalId = null
@@ -47,6 +51,7 @@ class Game {
 
         this.events = new EventTarget()
         this.hud = null
+        this.gameDialog = null
 
         this.combatTextSystem = null
 
@@ -86,6 +91,8 @@ class Game {
         }
         this.onBlur = () => this.clearInputs()
     }
+
+    // Écrit à la main par Selim Boudehane
     toggleDebug() {
         this.showDebug = !this.showDebug
         this.fpsFrames = 0
@@ -97,6 +104,7 @@ class Game {
         })
     }
 
+    // Écrit à la main par Baha Zlitni
     get timeScaleIndex(){ return this._timeScaleIndex }
     set timeScaleIndex(index){
         this._timeScaleIndex = clamp(0, index, Game.TIME_SCALES.length - 1)
@@ -108,17 +116,20 @@ class Game {
     }
     
     // ---------------------------------------------------------------------
-    // Lifecycle
+    // Cycle de vie
     // ---------------------------------------------------------------------
+    // Écrit à la main par Baha Zlitni, Selim Boudehane et Senard Noé
     start() {
-        this.end()
+        this.clear()
         this.reset()
         this.initializeCanvas()
-        this.createPlayer("default")
+        this.createPlayer()
         this.bindInputs()
 
         this.startTime = this.time = now()
         this.isRunning = true
+
+        this.emit("game-started")
         this.intervalId = setInterval(() => {
             if (!this.isRunning) return
             this.update()
@@ -128,16 +139,14 @@ class Game {
         this.hud.show()
     }
 
+    // Écrit à la main par Baha Zlitni
     reset(){
         this.idCounter = 0
         this.explosions = []
         this.entities = []
-        this.sprites.clear()
         this.particleSystem.clear()
 
         this.player = null
-        this.playerSprite = null
-        this.playerSpriteSrc = null
         this.clearInputs()
 
         this.realTime = now()
@@ -150,8 +159,11 @@ class Game {
         this.events = new EventTarget()
         this.hud?.clear?.()
         this.hud = new HUD(this)
+        this.gameDialog = new GameDialog(this)
+        this.audio = new GameAudio(this)
     }
 
+    // Écrit à la main par Selim Boudehane, relu par Baha Zlitni
     initializeCanvas() {
         this.canvas = document.getElementById("game-canvas")
         this.canvas.width = Game.REFERENCE_WIDTH
@@ -163,40 +175,51 @@ class Game {
         this.backgroundImage.src = "./assets/images/backgrounds/game/background-1.jpg"
     }
 
+    // Écrit à la main par Baha Zlitni
     bindInputs() {
         document.addEventListener("keydown", this.onKeyDown)
         document.addEventListener("keyup", this.onKeyUp)
         window.addEventListener("blur", this.onBlur)
     }
 
+    // Écrit à la main par Selim Boudehane
     unbindInputs() {
         document.removeEventListener("keydown", this.onKeyDown)
         document.removeEventListener("keyup", this.onKeyUp)
         window.removeEventListener("blur", this.onBlur)
     }
 
+    // Écrit à la main par Baha Zlitni
     clearInputs() {
         this.keysPressed = {}
         this.keysDownOnce = {}
     }
 
-    pauseGame() {
+    // Écrit à la main par Baha Zlitni
+    pauseGame(showDialog = true) {
         this.isRunning = false
         this.clearInputs()
         this.dt = 0
+        if (showDialog && this.player?.isAlive)
+            this.emit("game-paused", { score: this.finalScore, wave: this.obstacleWaveSystem.level })
+        this.emit("game-paused")
     }
 
+    // Écrit à la main par Baha Zlitni
     resumeGame() {
         if (this.intervalId === null || this.isRunning) return
         if (!this.player?.isAlive) return
 
+        this.gameDialog.close()
         this.realTime = now()
         this.dt = 0
         this.isRunning = true
+        this.emit("game-resumed")
     }
 
+    // Écrit à la main par Baha Zlitni
     end() {
-        this.pauseGame()
+        this.pauseGame(false)
 
         if (this.intervalId !== null) {
             clearInterval(this.intervalId)
@@ -204,25 +227,54 @@ class Game {
         }
 
         this.unbindInputs()
+        this.emit("game-ended")
     }
 
+    // Écrit à la main par Selim Boudehane
+    clear() {
+        this.end()
+        this.gameDialog?.close()
+    }
+
+    // Écrit à la main par Baha Zlitni, Senard Noé et Selim Boudehane
+    get finalScore() {
+        const player = this.player
+
+        const waves = this.obstacleWaveSystem.level - 1
+        const levels = player.level - 1
+        const seconds = this.elapsedTime/1000
+
+        const score =
+            100*player.obstaclesDestroyed +
+            125*waves*(waves + 3) +
+            0.4*player.damageDealt +
+            150*levels +
+            0.01*player.distanceTraveled +
+            0.5*seconds -
+            0.2*player.damageReceived
+
+        return Math.max(0, Math.round(score))
+    }
+
+
     // ---------------------------------------------------------------------
-    // Entity management
+    // Gestion des entités
     // ---------------------------------------------------------------------
 
+    // Écrit à la main par Baha Zlitni
     allocateId(){ return this.idCounter++ }
 
-    addEntity(entity, sprite = null) {
+    // Écrit à la main par Selim Boudehane
+    addEntity(entity) {
         this.entities.push(entity)
 
         for(const emitter of entity.emitters)
             this.particleSystem.addEmitter(emitter)
 
-        if (sprite) this.sprites.set(entity.id, sprite)
-
         return entity
     }
 
+    // Écrit à la main par Selim Boudehane
     removeEntity(id) {
         this.entities = this.entities.filter(entity => {
             if (entity.id !== id) return true
@@ -230,33 +282,32 @@ class Game {
             entity.remove()
             return false
         })
-        this.sprites.delete(id)
     }
 
+    // Écrit à la main par Baha Zlitni
     destroy(target){
         if (!this.entities.includes(target)) return
 
+        const config = target.onDestructionConfig
+
+        if(config){
+            if (config.fragmentation)
+                this.applyFragmentation(target, config.fragmentation)
+
+            if(config.explosion)
+                this.explosions.push(new Explosion({ 
+                    x: target.x, 
+                    y: target.y, 
+                    explosion: config.explosion,
+                    source: target,
+                    exploder: this.exploder.bind(this)
+                }))
+        }
+
         this.removeEntity(target.id)
-
-        if(target.isExplodable)
-            this.particleSystem.explode(target)
-
-        if (target instanceof Meteorite && !target.isAlive) 
-            this.dropSystem?.onKill(target, this.player, () => this.allocateId())
-
-        else if (target instanceof Obstacle) {
-            if (target.mechanics.fragmentation)
-                this.spawnMeteoriteDebris(target)
-        }
-        else if(target instanceof Rocket){
-            this.explosions.push(new Explosion(target.x, target.y, target.explosionMechanics, target))
-        }
-
     }
 
-    // ---------------------------------------------------------------------
-    // Spawning
-    // ---------------------------------------------------------------------
+    // Écrit à la main par Selim Boudehane
     createPlayer() {
         const id = this.allocateId()
 
@@ -275,15 +326,14 @@ class Game {
                 fireLeftRocket: "KeyQ",
                 fireRightRocket: "KeyE",
                 ultimateKey: "KeyR"
-            }
+            },
+            skin: this.settings.player.skin
         })
 
-        this.playerSpriteSrc = `./assets/images/player/full-health.png`
-        this.playerSprite = new Sprite(id, this.playerSpriteSrc)
-
-        return this.addEntity(this.player, this.playerSprite)
+        return this.addEntity(this.player)
     }
 
+    // Écrit à la main par Baha Zlitni
     spawnBullet(config) {
         return this.addEntity(new Bullet({
             ...config,
@@ -291,19 +341,24 @@ class Game {
         }))
     }
 
+    // Écrit à la main par Baha Zlitni
     spawnRocket(config){
         const id = this.allocateId()
-        return this.addEntity(
-            new Rocket({ ...config, id }),
-            new Sprite(id, "./assets/images/rockets/rocket.png")
-        )
+        return this.addEntity(new Rocket({ ...config, id }))
+    }
+
+    // Écrit à la main par Baha Zlitni
+    exploder(config){
+        this.particleSystem.explode(config)
     }
 
     // ---------------------------------------------------------------------
-    // Time and movement
+    // Temps et déplacements
     // ---------------------------------------------------------------------
+    // Écrit à la main par Baha Zlitni
     get elapsedTime(){ return this._elapsedTime }
 
+    // Écrit à la main par Baha Zlitni
     updateTime() {
         const t = now()
         const realDt = t - this.realTime
@@ -313,9 +368,11 @@ class Game {
         this._elapsedTime += this.dt
     }
 
+    // Écrit à la main par Baha Zlitni
     updateDamageOverTime(entity) {
         for (const effect of entity.effects.values()) {
             if (!effect.damageOverTime) continue
+            if (effect.hasTag(Effect.TAGS.BURNING) && entity.isImmuneToBurnDamage) continue
             const { source, damage: dps, type, interval } = effect.damageOverTime
             const ticks = interval ? effect.consumeDamageTicks(this.dt) : 1
             const seconds = (interval ?? Math.min(this.dt, effect.ttl))/1000
@@ -326,6 +383,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     updateEntities() {
         for (const entity of this.entities) {
             if (entity instanceof DamageableEntity) {
@@ -337,6 +395,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     updateObstacleMovement() {
         const seconds = this.dt/1000
         for (const obstacle of this.entities) {
@@ -348,26 +407,56 @@ class Game {
         }
     }
 
+    // Écrit à la main par Senard Noé, relu par Baha Zlitni et Selim Boudehane
     updatePlayerMovement() {
         const player = this.player
         if (!player.isAlive) return
-
+        
         const keys = this.keysPressed
-        const dx = Number(!!keys[player.moveRightKey]) - Number(!!keys[player.moveLeftKey])
-        const dy = Number(!!keys[player.moveDownKey]) - Number(!!keys[player.moveUpKey])
-        player.vector = player.canMove ? [dx, dy] : [0, 0]
 
-        const [vx, vy] = player.velocity
+        let dx = 0
+        let dy = 0
+        if (keys[player.moveRightKey]) dx += 1
+        if (keys[player.moveLeftKey]) dx -= 1
+        if (keys[player.moveDownKey]) dy += 1
+        if (keys[player.moveUpKey]) dy -= 1
+        
+        // Empêcher le joueur de se déplacer si son état ne le permet pas.
+        if (player.canMove) player.vector = [dx, dy]
+        else player.vector = [0, 0]
+        
+        // Récupérer la vitesse du joueur.
+        const velocityX = player.velocity[0]
+        const velocityY = player.velocity[1]
+
+        // Convertir les millisecondes en secondes.
         const seconds = this.dt/1000
-        const hw = player.width/2
-        const hh = player.height/2
 
-        const { x, y } = player
-        player.x = clamp(hw, x + vx*seconds, Game.REFERENCE_WIDTH - hw)
-        player.y = clamp(hh, y + vy*seconds, Game.REFERENCE_HEIGHT - hh)
-        player.addDistanceTraveled(Math.hypot(player.x - x, player.y - y))
+        // Utiliser les demi-dimensions du joueur pour le maintenir à l'écran.
+        const halfWidth = player.width/2
+        const halfHeight = player.height/2
+
+        // Mémoriser la position du joueur avant le déplacement.
+        const oldX = player.x
+        const oldY = player.y
+
+        // Calculer la nouvelle position.
+        let newX = oldX + velocityX*seconds
+        let newY = oldY + velocityY*seconds
+
+        // Maintenir le joueur dans les limites de la zone de jeu.
+        newX = clamp(halfWidth, newX, Game.REFERENCE_WIDTH - halfWidth)
+        newY = clamp(halfHeight, newY, Game.REFERENCE_HEIGHT - halfHeight)
+
+        player.x = newX
+        player.y = newY
+
+        // Calculer la distance parcourue par le joueur.
+        const distanceTraveled = Math.hypot(player.x - oldX, player.y - oldY);
+        player.addDistanceTraveled(distanceTraveled)
     }
 
+    // Écrit à la main par Baha Zlitni
     updatePlayerKeys(){
         const player = this.player
 
@@ -389,6 +478,8 @@ class Game {
     // ---------------------------------------------------------------------
     // Combat
     // ---------------------------------------------------------------------
+
+    // Écrit à la main par Baha Zlitni
     grantXP(player, amount) {
         if (amount <= 0 || player.isMaxLevel) return
 
@@ -410,31 +501,24 @@ class Game {
         }
     }
 
-    spawnMeteoriteDebris(parent) {
-        const config = parent.mechanics.fragmentation
-
-        if (!config) return []
+    // Écrit à la main par Baha Zlitni
+    applyFragmentation(parent, fragmentation) {
+        if (!fragmentation) return []
 
         const {
+            maxCount,
             minSize,
             areaRetention,
-            maxCount,
-            speedMultiplier,
-            speedRandomness
-        } = config
+            Constructor
+        } = fragmentation
 
-        const parentSize = parent.size
 
-        const count = Math.min(
-            maxCount,
-            Math.floor(
-                areaRetention*(parentSize/minSize)**2
-            )
-        )
+        const count = Math.min(maxCount, Math.floor(areaRetention*(parent.size/minSize)**2))
 
         if (count < 2) return []
 
-        const size = parentSize*Math.sqrt(areaRetention/count)
+        const size = parent.size*Math.sqrt(areaRetention/count)
+
         const baseAngle = Math.random()*2*Math.PI
         const angularSpacing = 2*Math.PI/count
 
@@ -450,38 +534,21 @@ class Game {
                 Math.sin(angle)
             ]
 
-            const speed = parent.effectiveStats.speed
-                * speedMultiplier
-                * (1 + speedRandomness*(2*Math.random() - 1))
+            const speed = parent.effectiveStats.speed*(0.5 + Math.random())
 
             const id = this.allocateId()
 
-            const obstacle = new RockyMeteorite({
-                id,
-                x: parent.x,
-                y: parent.y,
-                size,
-                level: parent.level,
-                isDebris: true,
-                vector
-            })
+            const fragment = Constructor(id, speed, size, vector)
 
-            obstacle.baseStats = { ...obstacle.baseStats, speed }
+            this.addEntity(fragment)
 
-            this.addEntity(
-                obstacle,
-                new Sprite(
-                    id,
-                    "./assets/images/obstacles/rocky-meteorite.png"
-                ),
-            )
-
-            debris.push(obstacle)
+            debris.push(fragment)
         }
 
         return debris
     }
 
+    // Écrit à la main par Baha Zlitni, Selim Boudehane et Senard Noé
     dealDamage(source, target, amount, type, { critical = false } = {}) {
         if (!(target instanceof DamageableEntity)) return 0
         if(target.isRemoved) return 0
@@ -490,7 +557,7 @@ class Game {
 
         let damage = amount
 
-        // Apply resistances and penetrations.
+        // Appliquer les résistances et les valeurs de pénétration.
         switch (type){
             case "physical":
                 damage *= Game.resistanceMultiplier(
@@ -510,20 +577,24 @@ class Game {
             default: break
         }
 
-        // Apply damage reduction.
+        // Prendre en compte la réflectivité de la cible.
+        if(source instanceof LaserSource)
+            damage *= 1 - (target.effectiveStats.reflectivity ?? 0)
+
+        // Appliquer la réduction des dégâts.
         damage *= 1 - (target.effectiveStats.damageReduction ?? 0)
 
-        // Apply damage and retrieve actual dealt damage.
+        // Infliger les dégâts et récupérer le montant réellement infligé.
         const actualDamageDealt = target.receiveDamage(damage)
 
         if(target === this.player)
             this.emit("damage-received", { damageReceived: this.player.damageReceived })
         
-        // Credit the owner of the attack, excluding overkill and collision damage.
+        // Attribuer les dégâts à l'auteur de l'attaque en excluant les dégâts excédentaires et ceux des collisions.
         if (target instanceof Obstacle && (
                 source === this.player 
-                || source.ownerId === this.player.id 
-                || source.parent === this.player
+                || source?.ownerId === this.player.id
+                || source?.parent === this.player
             )
         ) {
             this.player.addDamageDealt(actualDamageDealt)
@@ -535,7 +606,7 @@ class Game {
             }
         }
 
-        // Record the damage in the combat text system.
+        // Enregistrer les dégâts dans le système d'affichage des textes de combat.
         this.combatTextSystem.recordDamage(
             target,
             damage,
@@ -559,6 +630,7 @@ class Game {
         return damage
     }
 
+    // Écrit à la main par Baha Zlitni
     updateExplosions(){
         for(const explosion of this.explosions){
             const source = explosion.source
@@ -567,6 +639,7 @@ class Game {
 
             for(const shockwave of explosion.shockwaves){
                 for(const entity of this.entities){
+                    if(source instanceof Rocket && !source.canHit(entity)) continue
                     if(!shockwave.tryHit(entity)) continue
 
                     const r = distancePointCircle(
@@ -589,6 +662,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     updatePassiveAttacks() {
         for (const entity of this.entities) {
             if (!(entity instanceof ArmedEntity)) continue
@@ -601,6 +675,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     updateLaserAttacks(){
         for (const entity of this.entities) {
             if (!(entity instanceof ArmedEntity)) continue
@@ -613,11 +688,13 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     updateAttacks() {
         this.updatePassiveAttacks()
         this.updateLaserAttacks()
     }
 
+    // Écrit à la main par Baha Zlitni
     handlePlayerObstaclesCollision() {
         if (!this.player.isAlive) return
 
@@ -625,38 +702,43 @@ class Game {
             if(!(obstacle instanceof Obstacle)) continue
             if (!Entity.detectCollision(this.player, obstacle)) continue
 
-            // Apply physical damage.
+            // Appliquer les dégâts physiques.
             this.dealDamage(obstacle, this.player, obstacle.effectiveStats.damage, "physical")
 
-            // Then apply magical damage.
+            // Appliquer ensuite les dégâts magiques.
             this.dealDamage(obstacle, this.player, obstacle.effectiveStats.power, "magic")
 
-            // Then destroy the obstacle.
-            this.destroy(obstacle)
+            // Détruire ensuite l'obstacle.
+            this.removeEntity(obstacle.id)
 
-            // Then apply on-impact mechanics if the player still alive.
-            if (this.player.isAlive) {
-                const mechanics = obstacle.mechanics
+            // Si le joueur est toujours en vie, appliquer les effets de la collision.
+            if (this.player.isAlive){
+                const config = obstacle.onImpactConfig
+                if(config){
+                    if(config.effects){
+                        for(const effect of config.effects)
+                            this.player.addEffect(new Effect(effect))
+                    }
 
-                // Apply stun effect on collision with crystal meteorites.
-                if(obstacle instanceof CrystalMeteorite)
-                    this.player.addEffect(
-                        Effect.stunned(mechanics.impact.stunDuration*obstacle.size)
-                    )
-                
-                // Apply burn effect on collision with volcanic meteorites.
-                else if(obstacle instanceof VolcanicMeteorite)
-                    this.player.addEffect(
-                        Effect.burning(
-                            obstacle, obstacle.effectiveStats.power*mechanics.impact.burnPowerRatio,
-                            mechanics.impact.burnDuration
-                        )
-                    )
+                    if(config.explosion){
+                        this.explosions.push(new Explosion({
+                            x: obstacle.x, 
+                            y: obstacle.y, 
+                            explosion: config.explosion, 
+                            source: obstacle,
+                            exploder: this.exploder.bind(this)
+                        }))
+                    }
+
+                    if(config.fragmentation)
+                        this.applyFragmentation(obstacle, config.fragmentation)
+                }
             }
             else break
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     handleBulletCollisions(){
         for (const bullet of this.entities) {
             if(!(bullet instanceof Bullet)) continue
@@ -664,10 +746,10 @@ class Game {
             for (const target of this.entities) {
                 if(!bullet.canHit(target)) continue
 
-                // A previous bullet may already have destroyed this target.
+                // Une balle précédente a peut-être déjà détruit cette cible.
                 if (!Entity.detectCollision(bullet, target)) continue
 
-                // Bullets deal only physical damage.
+                // Les balles infligent uniquement des dégâts physiques.
                 this.dealDamage(
                     bullet, target, 
                     bullet.effectiveStats.damage ?? 0,
@@ -675,13 +757,20 @@ class Game {
                     { critical: bullet.isCritical }
                 )
 
-                // Remove the bullet after impact.
+                // Appliquer les effets à l'impact.
+                if(target.isAlive){
+                    for(const effect of bullet.onHitEffects)
+                        target.addEffect(effect)
+                }
+                
+                // Supprimer la balle après l'impact.
                 this.removeEntity(bullet.id)
                 break
             }
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     handleRocketCollisions(){
         for(const rocket of this.entities){
             if(!(rocket instanceof Rocket)) continue
@@ -693,6 +782,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     handleCollisions() {
         this.handlePlayerObstaclesCollision()
         this.handleRocketCollisions()
@@ -700,8 +790,9 @@ class Game {
     }
 
     // ---------------------------------------------------------------------
-    // Cleanup
+    // Nettoyage
     // ---------------------------------------------------------------------
+    // Écrit à la main par Baha Zlitni
     cleanupDeadEntities() {
         for (const entity of this.entities) {
             if (entity instanceof DamageableEntity && !entity.isAlive)
@@ -709,6 +800,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     cleanupObstacles() {
         for (const obstacle of this.entities) {
             if(!(obstacle instanceof Obstacle)) continue
@@ -730,6 +822,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     cleanupProjectiles() {
         for (const entity of this.entities) {
             if (!(entity instanceof Projectile)) continue
@@ -737,6 +830,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     cleanupExplosions(){
         this.explosions = this.explosions.filter(explosion => !explosion.isExpired)
     }
@@ -744,6 +838,7 @@ class Game {
     // ---------------------------------------------------------------------
     // Simulation
     // ---------------------------------------------------------------------
+    // Écrit à la main par Baha Zlitni, Senard Noé et Selim Boudehane
     update() {
         if (!this.isRunning) return
 
@@ -768,32 +863,17 @@ class Game {
         this.particleSystem.update(this.dt)
         this.combatTextSystem.update(this.dt)
 
-        if (!this.player.isAlive) this.end()
+        if (!this.player.isAlive) {
+            this.emit("game-over", { score: this.finalScore, wave: this.obstacleWaveSystem.level })
+            this.end()
+        }
         this.keysDownOnce = {}
     }
 
     // ---------------------------------------------------------------------
-    // Sprite state
+    // Rendu
     // ---------------------------------------------------------------------
-    updatePlayerSprite() {
-        const hpPercentage = this.player.hpPercentage
-
-        let state
-        if (hpPercentage > 0.9) state = "full-health"
-        else if (hpPercentage > 0.75) state = "slightly-damaged"
-        else if (hpPercentage > 0.25) state = "damaged"
-        else state = "highly-damaged"
-
-        const src = `./assets/images/player/${state}.png`
-        if (src === this.playerSpriteSrc) return
-
-        this.playerSprite.image.src = src
-        this.playerSpriteSrc = src
-    }
-
-    // ---------------------------------------------------------------------
-    // Rendering
-    // ---------------------------------------------------------------------
+    // Écrit à la main par Baha Zlitni
     renderBackground() {
         const { ctx, canvas, backgroundImage } = this
         ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -803,22 +883,18 @@ class Game {
         }
     }
 
-    renderSprites() {
+    // Écrit à la main par Baha Zlitni
+    renderSprites(){
         for (const entity of this.entities) {
-            const sprite = this.sprites.get(entity.id)
-            if (!sprite) continue
+            const sprite = entity.sprite
+            if(!sprite) continue
+            if(!sprite.complete || !sprite.naturalWidth) continue
 
             const rect = entity.boundingRect
-            let image = sprite.image
-
-            if (entity.hasEffectTag(Effect.TAGS.SLOWED)) 
+            let image = sprite
+            if (entity.isSlowed) 
                 image = getSlowedFrame(image, this.time)
             
-
-            this.ctx.save()
-
-            this.ctx.globalAlpha = EffectVisuals.getSpriteOpacity(entity)
-
             drawRotatedImage(
                 this.ctx,
                 image,
@@ -828,11 +904,10 @@ class Game {
                 rect.height,
                 entity.angle
             )
-
-            this.ctx.restore()
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     renderBullets() {
         for (const entity of this.entities) {
             if (!(entity instanceof Bullet)) continue
@@ -840,6 +915,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     renderLasers(){
         for (const entity of this.entities) {
             if (!(entity instanceof ArmedEntity)) continue
@@ -850,6 +926,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     renderHPBars() {
         for (const damageableEntity of this.entities){
             if(!(damageableEntity instanceof DamageableEntity)) continue
@@ -858,6 +935,7 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     renderEffects(){
         for (const entity of this.entities) {
             if (entity.isBurning)
@@ -871,8 +949,8 @@ class Game {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     render(){
-        this.updatePlayerSprite()
         this.renderBackground()
         this.particleSystem.render(this.ctx)
         this.renderSprites()
@@ -889,6 +967,7 @@ class Game {
         this.hud.update(!this.isRunning)
     }
 
+    // Écrit à la main par Baha Zlitni
     renderFps() {
         if (!this.showDebug) return
         const timestamp = now()
@@ -902,6 +981,7 @@ class Game {
         }
     }    
 
+    // Écrit à la main par Baha Zlitni
     emit(type, detail = {}) {
         this.events.dispatchEvent(new CustomEvent(type, { detail }))
     }

@@ -1,0 +1,25 @@
+/* Écrit à la main par Selim Boudehane */
+#skins-container-skin-preview-img {
+    width: 18cqw;
+}
+
+#skins-container-grid {
+    display: flex;
+    gap: 32px;
+}
+
+.skins-container-skin-container {
+    padding: 16px;
+    background: #060421cc;
+    border: 2px solid #9602ea;
+}
+
+.skins-container-skin-container img {
+    width: 8cqw;
+}
+
+.skins-container-skin-container:hover,
+.skins-container-skin-container[aria-pressed="true"] {
+    border-color: white;
+    background: #6502a0;
+}

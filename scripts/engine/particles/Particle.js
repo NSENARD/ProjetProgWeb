@@ -1,6 +1,6 @@
 // scripts/engine/particles/Particle.js
 
-// Handmade
+// Écrit à la main par Baha Zlitni et Senard Noé
 class Particle {
 
     constructor({x, y, t, size, velocity, lifetime, color }){

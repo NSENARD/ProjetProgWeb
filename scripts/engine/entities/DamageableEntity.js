@@ -1,3 +1,6 @@
+// scripts/engine/entities/DamageableEntity.js
+
+// Écrit à la main par Senard Noé, relu par Baha Zlitni
 class DamageableEntity extends Entity {
     constructor(config) {
         super(config)
@@ -17,7 +20,7 @@ class DamageableEntity extends Entity {
         return 0
     }
 
-    // Predicats.
+    // Prédicats.
     get isAlive(){ return !this._hp.isEmpty }
     get isImmuneToPhysicalDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_PHYSICAL_DAMAGE) }
     get isImmuneToMagicDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_MAGIC_DAMAGE) }
@@ -32,7 +35,15 @@ class DamageableEntity extends Entity {
         }
     }
 
-    // Update.
+    get hpState(){
+        const hpPercentage = this._hp.percentage
+        if (hpPercentage > 0.9) return "full-health"
+        else if (hpPercentage > 0.75) return "slightly-damaged"
+        else if (hpPercentage > 0.25) return "damaged"
+        else return "highly-damaged"
+    }
+
+    // Mise à jour.
     update(dt) {
         if (!this.isAlive) return
         super.update(dt)

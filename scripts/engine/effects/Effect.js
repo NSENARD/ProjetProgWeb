@@ -1,4 +1,6 @@
-// Handmade
+// scripts/engine/effects/Effect.js
+
+// Écrit à la main par Baha Zlitni
 class Effect {
     static TAGS = Object.freeze({
         INVULNERABLE: "invulnerable",
@@ -10,6 +12,7 @@ class Effect {
         SUPPRESSED: "suppressed",
         IMMUNE_TO_MAGIC_DAMAGE: "immune-to-magic-damage",
         IMMUNE_TO_PHYSICAL_DAMAGE: "immune-to-physical-damage",
+        IMMUNE_TO_BURN_DAMAGE: "immune-to-burn-damage",
         IMMUNE_TO_CROWD_CONTROL: "immune-to-crowd-control",
         BURNING: "burning",
         SLOWED: "slowed",
@@ -25,40 +28,40 @@ class Effect {
     ])
 
     static ghosted(duration = 1000) {
-        return new Effect({
+        return {
             id: "ghosted", duration, category: this.CATEGORIES.BUFF,
             family: this.FAMILIES.GHOST, tags: [this.TAGS.GHOSTED]
-        })
+        }
     }
 
     static rooted(duration = 2000) {
-        return new Effect({
+        return {
             id: "rooted", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.ROOTED]
-        })
+        }
     }
 
     static stunned(duration = 2000) {
-        return new Effect({
+        return {
             id: "stunned", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.STUNNED]
-        })
+        }
     }
 
     static slowed(amount, duration = 2000) {
-        return new Effect({
+        return {
             id: "slowed", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.SLOWED],
             modifiers: { speed: { multiply: 1 - clamp(0, amount, 1), tag: this.TAGS.SLOWED } }
-        })
+        }
     }
 
-    static burning(source, dps, duration = 3000) {
-        return new Effect({
+    static burning(dps, damageType, duration = 3000, interval = 1000) {
+        return {
             id: "burning", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.BURN, tags: [this.TAGS.BURNING],
-            damageOverTime: { source, damage: dps, type: "true", interval: 1000 }
-        })
+            damageOverTime: { damage: dps, type: damageType, interval }
+        }
     }
 
     static berserk(duration = 5000) {
@@ -81,7 +84,7 @@ class Effect {
         this.reset()
         this._tags = tags
         this._modifiers = modifiers
-        this._damageOverTime = damageOverTime
+        this._damageOverTime = damageOverTime && { ...damageOverTime }
     }
 
     get id(){ return this._id }
@@ -110,6 +113,8 @@ class Effect {
         this._ttl = this._duration
         this._damageElapsed = 0
     }
+
+    refresh(){ this._ttl = this._duration }
     set duration(duration){
         this._duration = duration
         this.reset()
@@ -118,7 +123,7 @@ class Effect {
     consumeDamageTicks(dt){
         const { interval } = this.damageOverTime
         this._damageElapsed += Math.min(dt, this.ttl)
-        const ticks = Math.floor(this._damageElapsed/interval)
+        const ticks = Math.floor((this._damageElapsed + 1e-8)/interval)
         this._damageElapsed = Math.max(0, this._damageElapsed - ticks*interval)
         return ticks
     }
@@ -126,5 +131,6 @@ class Effect {
     update(dt){
         if(this.isExpired) return
         this._ttl -= Math.min(this._ttl, dt)
+        if(this._ttl < 1e-8) this._ttl = 0
     }
 }

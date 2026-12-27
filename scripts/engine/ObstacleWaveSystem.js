@@ -1,4 +1,6 @@
-// Handmade
+// scripts/engine/ObstacleWaveSystem.js
+
+// Écrit à la main par Baha Zlitni avec l'aide de l'IA
 class ObstacleWaveSystem {
     static MIN_COUNT_PER_WAVE = 10
     static MAX_COUNT_PER_WAVE = 1000
@@ -9,11 +11,11 @@ class ObstacleWaveSystem {
     static WAVE_GAP_DURATION = 3000
     static RATING_WEIGHTS = { obstaclesDestroyed: 700, damageDealt: 250, distanceTraveled: 50 }
     static RATINGS = [
-        { minimum: 700, text: "EXTRA-ORDINARY!" },
-        { minimum: 400, text: "AMAZING!" },
-        { minimum: 200, text: "GREAT!" },
-        { minimum: 75, text: "NICE!" },
-        { minimum: 0, text: "WAVE CLEARED!" }
+        { minimum: 700, text: "EXTRA-ORDINARY!", result: "EXTRA_ORDINARY" },
+        { minimum: 400, text: "AMAZING!", result: "AMAZING" },
+        { minimum: 200, text: "GREAT!", result: "GREAT" },
+        { minimum: 75, text: "NICE!", result: "NICE" },
+        { minimum: 0, text: "WAVE CLEARED!", result: "WAVE_CLEARED" }
     ]
 
     constructor(game){
@@ -80,40 +82,41 @@ class ObstacleWaveSystem {
     }
 
     get probabilities(){
-        if(this.level < 5) return {
-            "rocky-meteorite": 0.25,
-            "metallic-meteorite": 0.25,
-            "crystal-meteorite": 0.25,
-            "volcanic-meteorite": 0.25,
+        if(this.level < 2) return {
+            "rocky": 0.75,
+            "metallic": 0.25,
+            "crystal": 0,
+            "volcanic": 0,
         }
-        else if(this.level < 10) return {
-            "rocky-meteorite": 0.5,
-            "metallic-meteorite": 0.5,
-            "crystal-meteorite": 0,
-            "volcanic-meteorite": 0,
+        else if(this.level < 3) return {
+            "rocky": 0.4,
+            "metallic": 0.3,
+            "crystal": 0.3,
+            "volcanic": 0,
         }
-        else if(this.level < 15) return {
-            "rocky-meteorite": 0.4,
-            "metallic-meteorite": 0.4,
-            "crystal-meteorite": 0.2,
-            "volcanic-meteorite": 0,
+        else if(this.level < 4) return {
+            "rocky": 0.4,
+            "metallic": 0.3,
+            "crystal": 0.2,
+            "volcanic": 0.1,
         }
-        else if(this.level < 20) return {
-            "rocky-meteorite": 0.3,
-            "metallic-meteorite": 0.3,
-            "crystal-meteorite": 0.3,
-            "volcanic-meteorite": 0.1,
+        else if(this.level < 5) return {
+            "rocky": 0.3,
+            "metallic": 0.3,
+            "crystal": 0.3,
+            "volcanic": 0.1,
         }
         return {
-            "rocky-meteorite": 0.25,
-            "metallic-meteorite": 0.25,
-            "crystal-meteorite": 0.25,
-            "volcanic-meteorite": 0.25,
+            "rocky": 0.2,
+            "metallic": 0.2,
+            "crystal": 0.3,
+            "volcanic": 0.3,
         }
     }
 
+    // Fourni par ChatGPT
     spawnNextObstacle() {
-        // Snapshot at the first spawn to exclude the intermission from the wave rating.
+        // Relever les statistiques à l'apparition du premier obstacle pour exclure la pause entre les vagues de l'évaluation.
         if (this.remainingCount === this.count) {
             this._waveStartStats = this.playerStats
             this._waveHp = 0
@@ -123,7 +126,7 @@ class ObstacleWaveSystem {
         const count = Math.min(this.groupSize, this._remainingCount + index)
         const laneWidth = Game.REFERENCE_WIDTH / count
 
-        // Use each lane once, in a different order for each group.
+        // Utiliser chaque couloir une seule fois, dans un ordre différent pour chaque groupe.
         if (index === 0)
             this._lanes = Array.from({ length: count }, (_, i) => i)
 
@@ -131,7 +134,7 @@ class ObstacleWaveSystem {
         this.spawnRandomObstacle(lane * laneWidth, laneWidth)
         this._remainingCount--
 
-        // Keep the next group on schedule even as waves get denser.
+        // Respecter le délai prévu avant le groupe suivant, même lorsque les vagues se densifient.
         const stagger = Math.min(ObstacleWaveSystem.GROUP_STAGGER_MS, 0.5 / this.frequency)
         this._untilNextSpawn += this._lanes.length > 0
             ? stagger
@@ -154,12 +157,12 @@ class ObstacleWaveSystem {
         const id = this._game.allocateId()
         const meteoriteClass = Meteorite.CLASSES[type]
         const size = meteoriteClass.DEFAULT_SIZE * (0.5 + Math.random())
-        // Keep the entire sprite inside its lane, even for large rocky meteorites.
-        const radius = meteoriteClass.DEFAULT_WIDTH * size / 2
+        // Garder le sprite entier dans son couloir, même pour les grosses météorites rocheuses.
+        const radius = meteoriteClass.DEFAULT_WIDTH*size/2
 
         const obstacle = Meteorite.create(type, {
             id,
-            x: left + radius + Math.random() * (width - 2 * radius),
+            x: left + radius + Math.random()*(width - 2*radius),
             y: 0,
             level: this.level,
             size,
@@ -167,10 +170,7 @@ class ObstacleWaveSystem {
         })
 
         this._waveHp += obstacle.hp
-        this._game.addEntity(
-            obstacle,
-            new Sprite(id, `./assets/images/obstacles/${type}.png`),
-        )
+        this._game.addEntity(obstacle)
     }
 
     update(dt){

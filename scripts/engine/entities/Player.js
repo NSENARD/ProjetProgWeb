@@ -1,17 +1,8 @@
 // scripts/engine/entities/Player.js
 
+// Écrit à la main par Baha Zlitni et Senard Noé, relu par Selim Boudehane
 class Player extends ArmedEntity {
-    static VISUALS = {
-        explosion: {
-            colors: [
-                "#FFFFFF",
-                "#FFD54F",
-                "#FF9800",
-                "#FF3D00"
-            ]
-        }
-    }
-
+    // Écrit à la main par Baha Zlitni, ajusté par Senard Noé
     static STATS = Object.freeze({
         speed: 330,
         size: 1,
@@ -46,17 +37,7 @@ class Player extends ArmedEntity {
         bulletRange: 300,
     })
     
-    static MECHANICS = Object.freeze({
-        rocketExplosion: {
-            shockwaves: [
-                {
-                    delay: 0,
-                    damageRatio: 1
-                }
-            ]
-        }
-    })
-
+    // Écrit à la main par Baha Zlitni, ajusté par Senard Noé
     static GROWTH = Object.freeze({
         maxHp: 50,
         armor: 5,
@@ -71,11 +52,21 @@ class Player extends ArmedEntity {
 
     static LEVEL_CAP = 30
 
+    // Écrit à la main par Baha Zlitni
+    static TRAILS = {
+        interceptor: { engines: [[22, 62], [42, 62]], wing: [6, 53], color: "sky" },
+        crescent:    { engines: [[22, 59], [42, 59]], wing: [4, 58], color: "lime" },
+        gunship:     { engines: [[18, 61], [46, 61]], wing: [6, 48], color: "fire" },
+        phantom:     { engines: [[32, 56]],           wing: [3, 55], color: "plasma" }
+    }
+
+    // Formule suggérée par ChatGPT
     static LEVELS_XP_CAP = Array.from(
         { length: this.LEVEL_CAP - 1 },
         (_, n) => 280 + 35*n + 5*n**2
     )
 
+    // Écrit à la main par Baha Zlitni
     static getStatsAtLevel(level) {
         level = clamp(1, level, this.LEVEL_CAP)
 
@@ -105,7 +96,8 @@ class Player extends ArmedEntity {
         return result
     }
 
-    constructor({ id, x, y, width, height, hotkeys }) {
+    // Écrit à la main par Senard Noé et Baha Zlitni
+    constructor({ id, x, y, width, height, hotkeys, skin = "interceptor" }) {
         super({
             id,
             x,
@@ -115,7 +107,7 @@ class Player extends ArmedEntity {
             vector: [0, 0],
             baseStats: Player.getStatsAtLevel(1),
             hitbox: null,
-            shape: "circle"
+            shape: "circle",
         })
 
         this._hotkeys = hotkeys
@@ -163,6 +155,7 @@ class Player extends ArmedEntity {
         this._obstaclesDestroyed = 0
         this._damageReceived = 0
 
+        // Compétence ultime suggérée par Senard Noé et Selim Boudehane
         this._ultimate = {
             id: "ascension",
             name: "Ascension",
@@ -185,7 +178,7 @@ class Player extends ArmedEntity {
                     criticalChance:       { add: 0.15 },
                     criticalDamage:       { add: 0.15 },
                     lambda:               { add: -200 },
-                    bulletCount:          { add: 2 },
+                    bulletCount:          { add: 1 },
                     bulletRange:          { add: 100 },
                     bulletSpeed:          { add: 100 },
                     magicPenetration:     { add: 0.10 },
@@ -199,14 +192,25 @@ class Player extends ArmedEntity {
             }
         }
 
-        this._emitters.push(new TrailEmitter({ source: this, x: 0.5, y: 1, propsGetter: () => this.mainTrailProps() }))
-        for(const side of [-1, 1])
-            this._emitters.push(
-                new TrailEmitter({ source: this, x: 0.5 + side*0.25, y: 0.7, propsGetter: () => this.wingTrailProps(side) })
-            )
+
+
+        this._skin = Object.hasOwn(Player.TRAILS, skin) ? skin : "interceptor"
+        const { engines, wing: [wingX, wingY] } = Player.TRAILS[this.skin]
+        for(const [x, y] of engines){
+            this._emitters.push(new TrailEmitter({
+                source: this, x: x/64, y: y/64,
+                propsGetter: () => this.mainTrailProps()
+            }))
+        }
+        for(const side of [-1, 1]){
+            this._emitters.push(new TrailEmitter({
+                source: this, x: side === -1 ? wingX/64 : 1 - wingX/64, y: wingY/64,
+                propsGetter: () => this.wingTrailProps(side)
+            }))
+        }
     }
 
-    // Stats.
+    // Écrit à la main par Senard Noé
     get levelOneStats() { return Player.STATS }
     get growthStats(){ return Player.GROWTH }
     get mechanics(){ return Player.MECHANICS }
@@ -216,19 +220,22 @@ class Player extends ArmedEntity {
     get obstaclesDestroyed(){ return this._obstaclesDestroyed }
     get damageReceived(){ return this._damageReceived }
 
+    // Écrit à la main par Senard Noé
     addDamageDealt(damage){ 
         if(!this.isAlive) return
         this._damageDealt += Math.max(0, damage)
     }
+    // Écrit à la main par Senard Noé
     addDistanceTraveled(distance){ 
         if(!this.isAlive) return
         this._distanceTraveled += Math.max(0, distance)
     }
+    // Écrit à la main par Senard Noé
     addObstaclesDestroyed(n){ 
         if(!this.isAlive) return
         this._obstaclesDestroyed += Math.max(0, n)
     }
-
+    // Écrit à la main par Senard Noé
     receiveDamage(amount){ 
         const actualDamageDealt = super.receiveDamage(amount)
         this._damageReceived += actualDamageDealt
@@ -236,7 +243,7 @@ class Player extends ArmedEntity {
     }
 
 
-    // Level progression
+    // Écrit à la main par Baha Zlitni
     set level(level){
         const oldMaxHp = this.effectiveStats.maxHp ?? 0
         const oldMaxMana = this.effectiveStats.maxMana ?? 0
@@ -252,12 +259,14 @@ class Player extends ArmedEntity {
         }
     }
 
+    // Écrit à la main par Baha Zlitni
     levelUp(){
         if(this.isMaxLevel) return false
         this.level += 1
         return true
     }
 
+    // Écrit à la main par Baha Zlitni
     gainXP(xp){
         if (xp <= 0 || this.isMaxLevel) return 0
 
@@ -278,22 +287,21 @@ class Player extends ArmedEntity {
         return this.level - previousLevel
     }
 
+    // Écrit à la main par Senard Noé
+    get skin(){ return this._skin }
     get level(){ return this._level }
     get xp(){ return this._xp }
-    
     get isMaxLevel(){ return this.level >= Player.LEVEL_CAP }
-
     get requiredXP(){
         if (this.isMaxLevel) return 0
         return Player.LEVELS_XP_CAP[this.level - 1]
     }
-
     get xpProgress(){
         if (this.isMaxLevel) return 1
         return this.xp/this.requiredXP
     }
 
-    // Hotkeys.
+    // Écrit à la main par Senard Noé
     get moveUpKey(){ return this._hotkeys.moveUp }
     get moveDownKey(){ return this._hotkeys.moveDown }
     get moveLeftKey(){ return this._hotkeys.moveLeft }
@@ -302,19 +310,15 @@ class Player extends ArmedEntity {
     get fireLeftRocketKey(){ return this._hotkeys.fireLeftRocket }
     get fireRightRocketKey(){ return this._hotkeys.fireRightRocket }
     get ultimateKey(){ return this._hotkeys.ultimateKey }
-
-    // Damage sources.
     get mainBulletSource(){ return this._mainBulletSource }
     get mainLaserSource(){ return this._mainLaserSource }
     get leftRocketSource(){ return this._leftRocketSource }
     get rightRocketSource(){ return this._rightRocketSource }
-
-
-    // Cooldowns.
     get remainingCooldownQ(){ return this._leftRocketSource.cooldownRemaining }
     get remainingCooldownE(){ return this._rightRocketSource.cooldownRemaining }
     get remainingCooldownR(){ return this._ultimate.remainingCooldown }
 
+    // Écrit à la main par Baha Zlitni
     get ultimateCooldown(){
         const multiplier = Game.abilityHasteMultiplier(this._ultimate.abilityHasteUponUsage)
         return multiplier*this._ultimate.cooldown
@@ -335,14 +339,14 @@ class Player extends ArmedEntity {
         return Player.cooldownProgress(this.ultimateCooldown, this.remainingCooldownR)
     }
 
-    // Ultimate.
+    // Écrit à la main par Baha Zlitni
     useUltimate(){
         if(this.remainingCooldownR > 0 || this.mana < this._ultimate.manaConsumption) return
 
         this.cleanse()
         const effect = this._ultimate.effect
 
-        // Player
+        // Joueur
         this.addEffect(new Effect({
             id: effect.id,
             category: Effect.CATEGORIES.BUFF,
@@ -352,7 +356,7 @@ class Player extends ArmedEntity {
             modifiers: effect.modifiers
         }))
 
-        // Bullet
+        // Balle
         this._mainBulletSource.addEffect(new Effect({
             id: "ascension-bullet",
             category: Effect.CATEGORIES.BUFF,
@@ -360,7 +364,15 @@ class Player extends ArmedEntity {
             tags: [],
             modifiers: {
                 damage: { percent: 0.10 }
-            }
+            },
+        }))
+
+        this._mainBulletSource.addOnHitEffect(OnHitEffect.burn({
+            duration: effect.duration,
+            dps: this.effectiveStats.damage*0.05,
+            damageType: "physical",
+            burnDuration: 750,
+            interval: 250
         }))
 
         // Laser
@@ -375,7 +387,7 @@ class Player extends ArmedEntity {
             }
         }))
 
-        // Rockets
+        // Roquettes
         for(const rocketSource of [this._leftRocketSource, this._rightRocketSource]){
             rocketSource.addEffect(new Effect({
                 id: "ascension-rocket",
@@ -387,7 +399,16 @@ class Player extends ArmedEntity {
                     abilityHaste: { percent: 0.10 }
                 }
             }))
+            rocketSource.addOnHitEffect(OnHitEffect.burn({
+                duration: effect.duration,
+                dps: this.effectiveStats.power*0.1,
+                damageType: "magic",
+                burnDuration: 2000,
+                interval: 500
+            }))
         }
+
+
 
         this._ultimate.abilityHasteUponUsage = this.effectiveStats.abilityHaste ?? 0
         this._ultimate.remainingCooldown = this.ultimateCooldown
@@ -396,13 +417,20 @@ class Player extends ArmedEntity {
         this.spendMana(this._ultimate.manaConsumption)
     }
 
+    // Écrit à la main par Senard Noé
+    updateSprite(){
+        this.spriteSrc = `player/${this._skin}/${this.hpState}`
+    }
+
+    // Écrit à la main par Senard Noé et Baha Zlitni
     update(dt){
         super.update(dt)
         this._ultimate.remainingCooldown -= Math.min(this._ultimate.remainingCooldown, dt)
+        this.updateSprite()
     }
 
+    // Écrit à la main par Baha Zlitni
     get isAscended(){ return this.hasEffect("ascension") }
-
     get engineDisabled(){
         return this.isRemoved 
             || !this.isAlive 
@@ -411,7 +439,7 @@ class Player extends ArmedEntity {
             || this.isRooted
     }
 
-    // Proposed by ChatGPT
+    // Écrit à la main par Baha Zlitni (valeurs ajustées par ChatGPT)
     wingTrailProps(side){
         if(!this.isAscended || this.engineDisabled) return null
         return {
@@ -425,15 +453,16 @@ class Player extends ArmedEntity {
         }
     }
 
-    // Proposed by ChatGPT
+    // Écrit à la main par Baha Zlitni (valeurs ajustées par ChatGPT)
     mainTrailProps(){
+        const trail = Player.TRAILS[this.skin]
         const disabled = this.engineDisabled
         const t = this.age/1000
         const speed = clamp(0, this.speed/Player.STATS.speed, 1.75)
 
         if(this.isAscended){
             return {
-                frequency: disabled ? 0 : 145 + 18*speed + 10*Math.sin(14*t),
+                frequency: disabled ? 0 : (145 + 18*speed + 10*Math.sin(14*t))/trail.engines.length,
                 spread: (10 - 2*speed)*Math.PI/180,
                 exhaustSpeed: [290 + 35*speed, 430 + 50*speed],
                 lifetime: [205 + 15*speed, 315 + 30*speed],
@@ -442,7 +471,7 @@ class Player extends ArmedEntity {
             }
         }
 
-        // The base stats already include the player's level progression.
+        // Les statistiques de base tiennent déjà compte du niveau du joueur.
         const damage = clamp(0, this.effectiveStats.damage/Math.max(1, this.baseStats.damage) - 1, 1)
         const power = this.isSilenced ? 0 :
             clamp(0, this.effectiveStats.power/Math.max(1, this.baseStats.power) - 1, 1)
@@ -456,13 +485,13 @@ class Player extends ArmedEntity {
         frequency *= 1 + instability*(0.32*pulse - 0.1)
         if(rooted) frequency *= 0.48
 
-        let color = "cyan"
+        let color = trail.color
         if(critical) color = "fire"
         else if(power > 0.05) color = "cosmic"
         else if(damage > 0.1) color = "amber"
 
         return {
-            frequency: disabled ? 0 : clamp(0, frequency, 280),
+            frequency: disabled ? 0 : clamp(0, frequency, 280)/trail.engines.length,
             spread: (20 - 6*speed + 22*instability + (this.isDisarmed ? 4 : 0))*Math.PI/180,
             exhaustSpeed: [40 + 70*thrust, 100 + 150*thrust + 35*damage],
             lifetime: [105 + 45*thrust + 40*power, 205 + 130*thrust + 85*power],
