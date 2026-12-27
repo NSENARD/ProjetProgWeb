@@ -202,7 +202,6 @@ class Game {
         this.dt = 0
         if (showDialog && this.player?.isAlive)
             this.emit("game-paused", { score: this.finalScore, wave: this.obstacleWaveSystem.level })
-        this.emit("game-paused")
     }
 
     // Écrit à la main par Baha Zlitni
