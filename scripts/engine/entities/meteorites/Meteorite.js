@@ -16,12 +16,12 @@ class Meteorite extends Obstacle {
         }
     }
 
-    static create(type, config) {
+    static create(type, config){
         return new this.CLASSES[type](config)
     }
 
     // Idée de Baha Zlitni. Valeurs ajustées par ChatGPT.
-    static getBaseStats(size = this.DEFAULT_SIZE, level = 1) {
+    static getBaseStats(size = this.DEFAULT_SIZE, level = 1){
         if (size <= 0) throw new RangeError("Meteorite size must be positive.")
         if (level < 1) throw new RangeError("Meteorite level must be a positive integer.")
 
@@ -48,7 +48,7 @@ class Meteorite extends Obstacle {
 
     constructor({
         id, x, y, size, level = 1, vector = [0, 1], isDebris = false, baseStats = null
-    }) {
+    }){
         super({
             id, x, y, size, vector,
             baseStats: baseStats ?? new.target.getBaseStats(size, level),

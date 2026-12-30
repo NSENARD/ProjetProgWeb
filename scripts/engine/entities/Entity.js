@@ -2,7 +2,7 @@
 
 // Écrit à la main par Baha Zlitni et Senard Noé
 class Entity extends GameObject {
-    static detectCollision(entityA, entityB) {
+    static detectCollision(entityA, entityB){
         if (!entityA.canCollideWith(entityB) || !entityB.canCollideWith(entityA)) return false
         return detectCollision(entityA.hitbox, entityB.hitbox)
     }
@@ -29,7 +29,7 @@ class Entity extends GameObject {
 
     set x(value){ this._x = value }
     set y(value){ this._y = value }
-    set vector([dx, dy]) {
+    set vector([dx, dy]){
         const length = Math.hypot(dx, dy)
         this._vector = length === 0 ? [0, 0] : [dx/length, dy/length]
         this._angle = length === 0 ? 0 : Math.atan2(dy, dx) + Math.PI/2
@@ -75,7 +75,7 @@ class Entity extends GameObject {
     get angle(){ return this._angle }
 
     // Les coordonnées du sprite vont de (0, 0) en haut à gauche à (1, 1) en bas à droite.
-    localToWorld(x, y) {
+    localToWorld(x, y){
         const dx = (x - 0.5)*this.width
         const dy = (y - 0.5)*this.height
 

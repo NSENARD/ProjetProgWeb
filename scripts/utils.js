@@ -6,7 +6,7 @@ function now(){
 }
 
 // Écrit à la main par Baha Zlitni
-function sig(x) { 
+function sig(x){ 
     return 1/(1 + Math.exp(-x)) 
 }
 
@@ -16,7 +16,7 @@ function clamp(min, value, max){
 }
 
 // Écrit à la main par Baha Zlitni
-function format(value, decimals = 0) {
+function format(value, decimals = 0){
     return Number(value).toFixed(decimals)
 }
 

@@ -2,7 +2,7 @@
 
 // Écrit à la main par Baha Zlitni
 class DamageSource extends GameObject {
-    constructor({ id, parent, x, y, angle = 0, baseStats = {}, onHitEffects = [] }) {
+    constructor({ id, parent, x, y, angle = 0, baseStats = {}, onHitEffects = [] }){
         super({ id, baseStats })
 
         if(!(parent instanceof ArmedEntity))
@@ -49,20 +49,20 @@ class DamageSource extends GameObject {
         return this.parent.localToWorld(this.relativeX, this.relativeY)
     }
     get angle(){ return this.parent.angle + this.relativeAngle - Math.PI/2 }
-    get vector() {
+    get vector(){
         const angle = this.angle
         return [ Math.cos(angle), Math.sin(angle) ]
     }
 
     // Autorisations d'attaque
-    get canAttack() {
+    get canAttack(){
         return this.parent.canAttack
             && !this.isStunned
             && !this.isSuppressed
             && !this.isDisarmed
     }
 
-    get canCast() {
+    get canCast(){
         return this.parent.canCast
             && !this.isStunned
             && !this.isSuppressed

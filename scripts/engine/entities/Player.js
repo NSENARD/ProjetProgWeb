@@ -67,7 +67,7 @@ class Player extends ArmedEntity {
     )
 
     // Écrit à la main par Baha Zlitni
-    static getStatsAtLevel(level) {
+    static getStatsAtLevel(level){
         level = clamp(1, level, this.LEVEL_CAP)
 
         const stats = Player.STATS
@@ -97,7 +97,7 @@ class Player extends ArmedEntity {
     }
 
     // Écrit à la main par Senard Noé et Baha Zlitni
-    constructor({ id, x, y, width, height, hotkeys, skin = "interceptor" }) {
+    constructor({ id, x, y, width, height, hotkeys, skin = "interceptor" }){
         super({
             id,
             x,
@@ -211,7 +211,7 @@ class Player extends ArmedEntity {
     }
 
     // Écrit à la main par Senard Noé
-    get levelOneStats() { return Player.STATS }
+    get levelOneStats(){ return Player.STATS }
     get growthStats(){ return Player.GROWTH }
     get mechanics(){ return Player.MECHANICS }
 
@@ -341,9 +341,8 @@ class Player extends ArmedEntity {
 
     // Écrit à la main par Baha Zlitni
     useUltimate(){
-        if(this.remainingCooldownR > 0 || this.mana < this._ultimate.manaConsumption) return
+        if(this.remainingCooldownR > 0 || this.mana < this._ultimate.manaConsumption) return false
 
-        this.cleanse()
         const effect = this._ultimate.effect
 
         // Joueur
@@ -415,6 +414,8 @@ class Player extends ArmedEntity {
 
         this.cleanse()
         this.spendMana(this._ultimate.manaConsumption)
+
+        return true
     }
 
     // Écrit à la main par Senard Noé

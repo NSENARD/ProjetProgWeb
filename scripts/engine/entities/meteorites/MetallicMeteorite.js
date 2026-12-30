@@ -13,7 +13,7 @@ class MetallicMeteorite extends Meteorite {
         reflectivity: 1,
     }
 
-    static applyGrowth(stats, n) {
+    static applyGrowth(stats, n){
         const { size } = stats
         // L'épaisseur du blindage est proportionnelle à la taille. Ce type de météorite gagne le plus d'armure par niveau.
         stats.armor = (stats.armor + 3 * n) * size

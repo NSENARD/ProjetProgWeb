@@ -16,7 +16,7 @@ class Projectile extends Entity {
         isCritical,
         spriteSrc = null,
         onHitEffects = []
-    }) {
+    }){
         super({
             id,
             x,
@@ -48,7 +48,7 @@ class Projectile extends Entity {
     get isExpired(){ return false }
     get isCritical(){ return this._isCritical }
 
-    canHit(entity) {
+    canHit(entity){
         if (!(entity instanceof DamageableEntity) || !entity.isAlive || entity.isRemoved) return false
         if (this.ownerId == null) return true
         return entity.id !== this.ownerId 
@@ -56,7 +56,7 @@ class Projectile extends Entity {
             && entity.parent?.id !== this.ownerId
     }
 
-    move(distance) {
+    move(distance){
         const [vx, vy] = this.vector
         this.x += vx*distance
         this.y += vy*distance

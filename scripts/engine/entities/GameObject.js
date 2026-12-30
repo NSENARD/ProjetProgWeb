@@ -74,7 +74,7 @@ class GameObject {
         let slow = 1
         for(const effect of this._effects.values()){
             if (effect.isExpired) continue
-            for (const [key, mod] of Object.entries(effect.modifiers)) {
+            for (const [key, mod] of Object.entries(effect.modifiers)){
                 const m = mods[key]
                 if (!m) continue
                 m.add += mod.add ?? 0

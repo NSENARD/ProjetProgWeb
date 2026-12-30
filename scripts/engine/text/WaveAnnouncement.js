@@ -2,8 +2,8 @@
 
 // Fourni par ChatGPT
 class WaveAnnouncement {
-    static render(ctx, waves) {
-        const progress = waves.intermissionProgress
+    static render(ctx, waves){
+        const progress = waves.waveGapProgress
         if (progress >= 1) return
 
         const { level, rating } = waves.lastResult
@@ -36,7 +36,7 @@ class WaveAnnouncement {
         // Des étincelles pixelisées jaillissent des deux extrémités du titre.
         const offset = Math.round(ctx.measureText(title).width / 2 + 20 + phase * 16)
         ctx.fillStyle = accent
-        for (const side of [-1, 1]) {
+        for (const side of [-1, 1]){
             const x = side * offset
             ctx.fillRect(x - 2, -10, 4, 20)
             ctx.fillRect(x - 10, -2, 20, 4)

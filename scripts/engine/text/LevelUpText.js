@@ -6,7 +6,7 @@ class LevelUpText extends FloatingText {
     static FONT_SIZE = 18
     static LIFETIME = 1600
 
-    constructor({ target, level }) {
+    constructor({ target, level }){
         super({ target, lifetime: LevelUpText.LIFETIME })
         this._level = level
     }
@@ -14,7 +14,7 @@ class LevelUpText extends FloatingText {
     get level(){ return this._level }
 
     // Fourni par ChatGPT
-    renderContent(ctx) {
+    renderContent(ctx){
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
 

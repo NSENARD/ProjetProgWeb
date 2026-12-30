@@ -12,7 +12,7 @@ class DamageText extends FloatingText {
     }
 
     // Écrit à la main
-    constructor({ target, amount, type, critical = false }) {
+    constructor({ target, amount, type, critical = false }){
         super({ target })
         this._amount = amount
         this._type = type
@@ -26,14 +26,14 @@ class DamageText extends FloatingText {
     get color(){ return DamageText.COLORS[this.type] ?? "#FFFFFF" }
 
     // Écrit à la main
-    get text() {
+    get text(){
         if(this.amount < 1e-8) return ""
         if (this.amount < 0.1) return `<0.1`
         return String(format(this.amount, this.amount < 1 ? 2 : this.amount < 10 ? 1 : 0))
     }
 
     // Fourni par ChatGPT
-    renderContent(ctx) {
+    renderContent(ctx){
         const text = this.text
         const fontSize = DamageText.FONT_SIZE
         const fontWeight = this.critical ? "bold" : "normal"
@@ -62,7 +62,7 @@ class DamageText extends FloatingText {
         ctx.strokeText(text, tx, 0)
         ctx.fillText(text, tx, 0)
 
-        if (this.critical) {
+        if (this.critical){
             drawCriticalIcon(
                 ctx,
                 tx + textWidth + iconGap + iconRadius,

@@ -14,7 +14,7 @@ class Bullet extends Projectile {
         baseStats,
         onHitEffects,
         isCritical = false
-    }) {
+    }){
         super({
             id,
             ownerId,
@@ -37,15 +37,15 @@ class Bullet extends Projectile {
         })
     }
 
-    get remainingRange() {
+    get remainingRange(){
         return Math.max(0, (this.effectiveStats.range ?? 0) - this.distanceTraveled)
     }
 
-    get isExpired() {
+    get isExpired(){
         return this.remainingRange <= 0
     }
 
-    update(dt) {
+    update(dt){
         super.update(dt)
 
         if (this.isExpired) return

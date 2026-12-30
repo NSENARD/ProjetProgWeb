@@ -1,6 +1,6 @@
 // scripts/engine/ObstacleWaveSystem.js
 
-// Écrit à la main par Baha Zlitni avec l'aide de l'IA
+// Écrit à la main par Baha Zlitni
 class ObstacleWaveSystem {
     static MIN_COUNT_PER_WAVE = 10
     static MAX_COUNT_PER_WAVE = 1000
@@ -44,12 +44,11 @@ class ObstacleWaveSystem {
     }
     get remainingCount(){ return this._remainingCount }
     get frequency(){ return this.count/this.duration }
-    get groupSize(){ return Math.min(this.level + 1, ObstacleWaveSystem.MAX_GROUP_SIZE) }
 
     get lastResult(){ return this._lastResult }
-    get intermissionProgress(){
+    get waveGapProgress(){
         if (!this.lastResult || this.remainingCount !== this.count) return 1
-        return 1 - this._untilNextSpawn / ObstacleWaveSystem.WAVE_GAP_DURATION
+        return 1 - this._untilNextSpawn/ObstacleWaveSystem.WAVE_GAP_DURATION
     }
 
     get playerStats(){
@@ -57,7 +56,7 @@ class ObstacleWaveSystem {
         return { obstaclesDestroyed, damageDealt, distanceTraveled }
     }
 
-    getWaveRating(stats) {
+    getWaveRating(stats){
         const weights = ObstacleWaveSystem.RATING_WEIGHTS
         const maxDistance = Player.STATS.speed*this.duration/1000
 
@@ -71,7 +70,9 @@ class ObstacleWaveSystem {
 
     levelUp(){
         const stats = this.playerStats
-        for (const key of Object.keys(stats)) stats[key] -= this._waveStartStats[key]
+        for (const key of Object.keys(stats))
+            stats[key] -= this._waveStartStats[key]
+
         const rating = this.getWaveRating(stats)
 
         this._level++
@@ -115,33 +116,20 @@ class ObstacleWaveSystem {
     }
 
     // Fourni par ChatGPT
-    spawnNextObstacle() {
-        // Relever les statistiques à l'apparition du premier obstacle pour exclure la pause entre les vagues de l'évaluation.
-        if (this.remainingCount === this.count) {
+    spawnNextObstacle(){
+        // Relever les statistiques à l'apparition du premier obstacle
+        if (this.remainingCount === this.count){
             this._waveStartStats = this.playerStats
             this._waveHp = 0
         }
 
-        const index = (this.count - this._remainingCount) % this.groupSize
-        const count = Math.min(this.groupSize, this._remainingCount + index)
-        const laneWidth = Game.REFERENCE_WIDTH / count
-
-        // Utiliser chaque couloir une seule fois, dans un ordre différent pour chaque groupe.
-        if (index === 0)
-            this._lanes = Array.from({ length: count }, (_, i) => i)
-
-        const [lane] = this._lanes.splice(Math.floor(Math.random() * this._lanes.length), 1)
-        this.spawnRandomObstacle(lane * laneWidth, laneWidth)
+        
+        this.spawnRandomObstacle()
+        this._untilNextSpawn += 1/this.frequency
         this._remainingCount--
-
-        // Respecter le délai prévu avant le groupe suivant, même lorsque les vagues se densifient.
-        const stagger = Math.min(ObstacleWaveSystem.GROUP_STAGGER_MS, 0.5 / this.frequency)
-        this._untilNextSpawn += this._lanes.length > 0
-            ? stagger
-            : count / this.frequency - index * stagger
     }
 
-    spawnRandomObstacle(left = 0, width = Game.REFERENCE_WIDTH) {
+    spawnRandomObstacle(){
         const r = Math.random()
         const p = this.probabilities
         let x = 0
@@ -155,15 +143,14 @@ class ObstacleWaveSystem {
         }
 
         const id = this._game.allocateId()
-        const meteoriteClass = Meteorite.CLASSES[type]
-        const size = meteoriteClass.DEFAULT_SIZE * (0.5 + Math.random())
-        // Garder le sprite entier dans son couloir, même pour les grosses météorites rocheuses.
-        const radius = meteoriteClass.DEFAULT_WIDTH*size/2
+        const size = Meteorite.CLASSES[type].DEFAULT_SIZE*(0.5 + Math.random())
+        const width = Meteorite.CLASSES[type].DEFAULT_WIDTH*size
+        const height = Meteorite.CLASSES[type].DEFAULT_WIDTH*size
 
         const obstacle = Meteorite.create(type, {
             id,
-            x: left + radius + Math.random()*(width - 2*radius),
-            y: 0,
+            x: width/2 + Math.random()*(Game.REFERENCE_WIDTH - width),
+            y: -height,
             level: this.level,
             size,
             vector: [0, 1]
@@ -177,7 +164,7 @@ class ObstacleWaveSystem {
         if (dt <= 0) return
         this._untilNextSpawn -= dt
 
-        while (this._untilNextSpawn <= 0) {
+        while (this._untilNextSpawn <= 0){
             if (this._remainingCount === 0) this.levelUp()
             else this.spawnNextObstacle()
         }

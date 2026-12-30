@@ -19,7 +19,7 @@ class RockyMeteorite extends Meteorite {
     }
 
     // Idée de Baha Zlitni. Valeurs ajustées par ChatGPT.
-    static applyGrowth(stats, n) {
+    static applyGrowth(stats, n){
         const { size } = stats
         // Les PV sont proportionnels à la surface. Les fragments conservent donc le même pourcentage de PV que de surface.
         stats.maxHp = this.STATS.maxHp * size ** 2 * (1 + 0.12 * n + 0.004 * n ** 2)

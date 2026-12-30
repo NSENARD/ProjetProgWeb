@@ -6,11 +6,11 @@ class GameDialog {
     static COUNTER_ANIMATION_INTERVAL = 1000 / GameDialog.COUNTER_ANIMATION_FPS
     static COUNTER_ANIMATION_DURATION = 1500
 
-    static easeInOutCubic(t) {
+    static easeInOutCubic(t){
         return t < 0.5 ? 4*t**3 : 1 - Math.pow(-2*t + 2, 3)/2
     }
 
-    constructor(game) {
+    constructor(game){
         this._game = game
 
         this.dialog = document.getElementById("game-dialog")
@@ -28,11 +28,11 @@ class GameDialog {
     }
 
 
-    get game() { return this._game }
-    get events() { return this._game.events }
+    get game(){ return this._game }
+    get events(){ return this._game.events }
 
 
-    resetScoreCounter() {
+    resetScoreCounter(){
         if (this._scoreCounter.interval)
             clearInterval(this._scoreCounter.interval)
         
@@ -43,13 +43,13 @@ class GameDialog {
     }
 
 
-    close() {
+    close(){
         this.actionButton.onclick = null
         this.resetScoreCounter()
         this.dialog.style.display = "none"
     }
 
-    bindEvents() {
+    bindEvents(){
         const events = this.events
 
         const show = event => {
@@ -74,7 +74,7 @@ class GameDialog {
 
                 this.scoreLabel.innerText = Math.round(score * eased)
 
-                if (progress >= 1) {
+                if (progress >= 1){
                     clearInterval(this._scoreCounter.interval)
                     this.scoreLabel.innerText = score
                     this.resetScoreCounter()

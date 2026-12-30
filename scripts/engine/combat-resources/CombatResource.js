@@ -2,7 +2,7 @@
 
 // Écrit à la main par Baha Zlitni
 class CombatResource {
-    constructor(amount, capacityGetter = () => 0, regenGetter = () => 0) {
+    constructor(amount, capacityGetter = () => 0, regenGetter = () => 0){
         this._regenGetter = regenGetter
         this._capacityGetter = capacityGetter
         this._amount = clamp(0, amount, this.capacity)
@@ -31,13 +31,13 @@ class CombatResource {
         return actualGainedAmount
     }
 
-    consume(amount) {
+    consume(amount){
         const actualConsumedAmount = Math.min(this.amount, Math.max(0, amount))
         this.amount -= actualConsumedAmount
         return actualConsumedAmount
     }
 
-    update(dt) {
+    update(dt){
         if (this.isFull) return
         this.gain(this.regen*dt/1000)
     }

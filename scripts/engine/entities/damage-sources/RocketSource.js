@@ -10,7 +10,7 @@ class RocketSource extends DamageSource {
         angle = 0,
         onHitEffects,
         baseStats = {},
-    }) {
+    }){
         super({
             id,
             parent,

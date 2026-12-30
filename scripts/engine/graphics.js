@@ -110,7 +110,7 @@ function lum(RGB, L){
 }
 
 // Écrit à la main par Baha Zlitni avec l'aide de ChatGPT
-function drawRotatedImage(ctx, image, x, y, width, height, angle) {
+function drawRotatedImage(ctx, image, x, y, width, height, angle){
     const w = Math.round(width)
     const h = Math.round(height)
     const left = Math.round(x + (width - w)/2)
@@ -124,7 +124,7 @@ function drawRotatedImage(ctx, image, x, y, width, height, angle) {
 }
 
 // Écrit à la main par Baha Zlitni avec l'aide de ChatGPT
-function drawPixelCircle(ctx, x, y, radius, thickness = radius) {
+function drawPixelCircle(ctx, x, y, radius, thickness = radius){
     // Remplir des segments horizontaux sur une grille de deux pixels. Une faible épaisseur laisse le centre vide.
     const outer = Math.round(radius/2)
     const inner = Math.max(0, outer - Math.ceil(thickness/2))
@@ -132,7 +132,7 @@ function drawPixelCircle(ctx, x, y, radius, thickness = radius) {
         const dy = row + 0.5
         const edge = 2*Math.round(Math.sqrt(outer**2 - dy**2))
         const gap = Math.abs(dy) < inner ? 2*Math.round(Math.sqrt(inner**2 - dy**2)) : 0
-        if(gap === 0) {
+        if(gap === 0){
             ctx.fillRect(x - edge, y + 2*row, 2*edge, 2)
         } else {
             ctx.fillRect(x - edge, y + 2*row, edge - gap, 2)
@@ -142,7 +142,7 @@ function drawPixelCircle(ctx, x, y, radius, thickness = radius) {
 }
 
 // Écrit à la main par Baha Zlitni
-function drawHPBar(ctx, entity) {
+function drawHPBar(ctx, entity){
     if (!(entity instanceof DamageableEntity)) return
     if (!entity.isAlive) return
 
@@ -179,7 +179,7 @@ function drawHPBar(ctx, entity) {
 }
 
 // Écrit à la main par Baha Zlitni avec l'aide de l'IA pour le halo lumineux
-function drawPixelBullet(ctx, bullet) {
+function drawPixelBullet(ctx, bullet){
     const { x, y, width, height, vector, isCritical } = bullet
 
     const outline = isCritical ? "#B45309" : "#164E83"
@@ -212,7 +212,7 @@ function drawPixelBullet(ctx, bullet) {
 }
 
 // Fourni par ChatGPT
-function drawBulletGlow(ctx, bullet, x, y) {
+function drawBulletGlow(ctx, bullet, x, y){
     if (!bullet.isCritical) return
 
     const { width, height } = bullet
@@ -245,7 +245,7 @@ function drawPixelFlame(
     ctx, x, y, frame,
     pixelSize = 2,
     flipped = false
-) {
+){
     const pattern = FIRE_FRAMES[frame % FIRE_FRAMES.length]
 
     const width = pattern[0].length
@@ -256,8 +256,8 @@ function drawPixelFlame(
 
     ctx.save()
 
-    for (let row = 0; row < height; row++) {
-        for (let col = 0; col < width; col++) {
+    for (let row = 0; row < height; row++){
+        for (let col = 0; col < width; col++){
             const color = FIRE_PALETTE[Number(pattern[row][col])]
 
             if (!color) continue
@@ -279,7 +279,7 @@ function drawPixelFlame(
 }
 
 // Fourni par ChatGPT
-function drawBurningEffect(ctx, entity, time) {
+function drawBurningEffect(ctx, entity, time){
     const { x, y, width: w, height: h } = entity
 
     const frame = Math.floor(time/110)
@@ -297,7 +297,7 @@ function drawBurningEffect(ctx, entity, time) {
     // Braises qui s'élèvent.
     ctx.save()
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 5; i++){
         const progress = (time/850 + i*0.213)%1
 
         const ex = x
@@ -320,7 +320,7 @@ function drawBurningEffect(ctx, entity, time) {
 }
 
 // Fourni par ChatGPT
-function drawStunEffect(ctx, entity, time) {
+function drawStunEffect(ctx, entity, time){
     const { x, width: w, height: h } = entity
     const y = entity.y - h*0.7
 
@@ -344,7 +344,7 @@ function drawStunEffect(ctx, entity, time) {
     // Orbite elliptique pixelisée.
     ctx.fillStyle = "#806021"
 
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 48; i++){
         const angle = i*Math.PI*2/48
 
         ctx.fillRect(
@@ -356,7 +356,7 @@ function drawStunEffect(ctx, entity, time) {
     }
 
     // Étoiles en orbite.
-    for (let i = 0; i < starCount; i++) {
+    for (let i = 0; i < starCount; i++){
         const angle = phase + i*Math.PI*2/starCount
 
         const sx = Math.round(
@@ -367,8 +367,8 @@ function drawStunEffect(ctx, entity, time) {
             y + Math.sin(angle)*radiusY
         )
 
-        for (let row = 0; row < STUN_STAR.length; row++) {
-            for (let col = 0; col < STUN_STAR[row].length; col++) {
+        for (let row = 0; row < STUN_STAR.length; row++){
+            for (let col = 0; col < STUN_STAR[row].length; col++){
                 const color =
                     STUN_PALETTE[Number(STUN_STAR[row][col])]
 
@@ -390,7 +390,7 @@ function drawStunEffect(ctx, entity, time) {
 }
 
 // Fourni par ChatGPT
-function getSlowedFrame(frame, time) {
+function getSlowedFrame(frame, time){
     const w = frame.naturalWidth || frame.width
     const h = frame.naturalHeight || frame.height
 
@@ -398,7 +398,7 @@ function getSlowedFrame(frame, time) {
     if (frame.complete === false) return frame
 
     if (slowEffectCanvas.width !== w ||
-        slowEffectCanvas.height !== h) {
+        slowEffectCanvas.height !== h){
         slowEffectCanvas.width = w
         slowEffectCanvas.height = h
     }
@@ -432,7 +432,7 @@ function getSlowedFrame(frame, time) {
 }
 
 // Fourni par ChatGPT
-function drawPixelSnowflake(ctx, x, y, frame, pixelSize = 1) {
+function drawPixelSnowflake(ctx, x, y, frame, pixelSize = 1){
     const pattern = SNOWFLAKE_FRAMES[
         frame % SNOWFLAKE_FRAMES.length
     ]
@@ -445,8 +445,8 @@ function drawPixelSnowflake(ctx, x, y, frame, pixelSize = 1) {
 
     ctx.save()
 
-    for (let row = 0; row < height; row++) {
-        for (let col = 0; col < width; col++) {
+    for (let row = 0; row < height; row++){
+        for (let col = 0; col < width; col++){
             const color = SNOW_PALETTE[Number(pattern[row][col])]
 
             if (!color) continue
@@ -466,7 +466,7 @@ function drawPixelSnowflake(ctx, x, y, frame, pixelSize = 1) {
 }
 
 // Fourni par ChatGPT
-function drawSlowedEffect(ctx, entity, time) {
+function drawSlowedEffect(ctx, entity, time){
     const { x, y, width: w, height: h } = entity
 
     const frame = Math.floor(time/200)
@@ -480,7 +480,7 @@ function drawSlowedEffect(ctx, entity, time) {
         [ 0.10,  0.38]
     ]
 
-    for (let i = 0; i < positions.length; i++) {
+    for (let i = 0; i < positions.length; i++){
         const [px, py] = positions[i]
 
         const driftX = Math.sin(time/400 + i*2.1)*w*0.04
@@ -503,7 +503,7 @@ function drawCriticalIcon(ctx, x, y, radius){
 
     ctx.beginPath()
 
-    for (let i = 0; i < spikes*2; i++) {
+    for (let i = 0; i < spikes*2; i++){
         const angle = i*Math.PI/spikes
 
         const r = i%2 === 0

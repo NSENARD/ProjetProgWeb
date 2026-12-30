@@ -5,14 +5,14 @@ class XPText extends FloatingText {
     static COLOR = "#C084FC"
     static FONT_SIZE = 14
 
-    constructor({ target, amount }) {
+    constructor({ target, amount }){
         super({ target })
         this._amount = amount
     }
 
     get amount(){ return this._amount }
 
-    renderContent(ctx) {
+    renderContent(ctx){
         const text = `+${Math.round(this.amount)} XP`
 
         ctx.font = `bold ${XPText.FONT_SIZE}px monospace`

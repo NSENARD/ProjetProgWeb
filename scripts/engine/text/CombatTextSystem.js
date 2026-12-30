@@ -2,46 +2,46 @@
 
 // Écrit à la main par Baha Zlitni
 class CombatTextSystem {
-    constructor() {
+    constructor(){
         this._texts = new Map()
     }
 
-    show(text) {
+    show(text){
         this._texts.set(text.target, text)
         return text
     }
 
-    recordDamage(target, amount, type, critical = false) {
+    recordDamage(target, amount, type, critical = false){
         return this.show(new DamageText({ target, amount, type, critical }))
     }
 
-    recordXP(target, amount) {
+    recordXP(target, amount){
         return this.show(new XPText({ target, amount }))
     }
 
-    recordLevelUp(target, level) {
+    recordLevelUp(target, level){
         return this.show(new LevelUpText({ target, level }))
     }
 
     update(dt){
-        for (const [target, text] of this._texts) {
+        for (const [target, text] of this._texts){
             text.update(dt)
             if (text.isExpired) this._texts.delete(target)
         }
     }
 
-    render(ctx) {
+    render(ctx){
         for (const text of this._texts.values()) text.render(ctx)
     }
 
-    renderStates(ctx, entities) {
-        for (const entity of entities) {
+    renderStates(ctx, entities){
+        for (const entity of entities){
             if (entity instanceof DamageableEntity && entity.isAlive)
                 StateText.render(ctx, entity)
         }
     }
 
-    clear() {
+    clear(){
         this._texts.clear()
     }
 }

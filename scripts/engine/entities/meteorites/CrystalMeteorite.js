@@ -17,7 +17,7 @@ class CrystalMeteorite extends Meteorite {
         slowResistance: 1,
     }
 
-    static applyGrowth(stats, n) {
+    static applyGrowth(stats, n){
         const { size } = stats
         // Les météorites de cristal résistent bien à la magie, mais leur armure et leur puissance d'impact augmentent peu.
         stats.armor = (stats.armor + 0.75 * n) * Math.sqrt(size)

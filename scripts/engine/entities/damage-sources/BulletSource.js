@@ -10,7 +10,7 @@ class BulletSource extends DamageSource {
         angle = 0,
         onHitEffects,
         baseStats = {}
-    }) {
+    }){
         super({
             id,
             parent,
@@ -36,7 +36,7 @@ class BulletSource extends DamageSource {
         return this.effectiveStats.damageMultiplier*parentDamage + localDamage
     }
 
-    emitProjectiles(spawn) {
+    emitProjectiles(spawn){
         const { x, y } = this.position
         const angle = this.angle
         const damage = this.damage
@@ -52,7 +52,7 @@ class BulletSource extends DamageSource {
             armorPenetration = 0
         } = this.parent.effectiveStats
 
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < count; i++){
             const offset = (i - (count - 1)/2)*spread
             const bulletAngle = angle + offset
 
@@ -83,7 +83,7 @@ class BulletSource extends DamageSource {
         }
     }
 
-    fire(dt, spawn) {
+    fire(dt, spawn){
         if (dt <= 0) return
         if (!this.parent.isAlive || !this.canAttack) return
 

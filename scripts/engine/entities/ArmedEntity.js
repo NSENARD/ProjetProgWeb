@@ -2,7 +2,7 @@
 
 // Écrit à la main par Baha Zlitni
 class ArmedEntity extends DamageableEntity {
-    constructor(config) {
+    constructor(config){
         super(config)
         this._damageSources = new Map()
 
@@ -31,7 +31,7 @@ class ArmedEntity extends DamageableEntity {
     get canCast(){ return !this.isStunned && !this.isSilenced && !this.isSuppressed }
 
     // Mise à jour.
-    update(dt) {
+    update(dt){
         if(!this.isAlive) return
         super.update(dt)
         for (const source of this.damageSources)

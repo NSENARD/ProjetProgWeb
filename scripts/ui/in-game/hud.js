@@ -129,7 +129,7 @@ class HUD {
         this.timeScaleCounterLabel = document.getElementById("time-scale-counter-label")
     }
 
-    bindEvents() {
+    bindEvents(){
         const events = this.events
 
         events.addEventListener("levelup", () => {
@@ -149,7 +149,8 @@ class HUD {
         })
 
 
-        events.addEventListener("obstacle-destroyed", e => {
+        events.addEventListener("entity-destroyed", e => {
+
             this.obstaclesDestroyedCounter.innerText = Math.round(e.detail.obstaclesDestroyed)
         })
 
@@ -202,7 +203,7 @@ class HUD {
         this.ressources.mana.label.innerText = `${format(player.mana)} / ${format(player.effectiveStats.maxMana ?? 0)}`
     }
 
-    updateXp() {
+    updateXp(){
         const player = this.player
         const { progressBar, label } = this.ressources.xp
 
@@ -316,7 +317,7 @@ class HUD {
         this.fpsCounterLabel.innerText = HUD.formatFPS(this.fps)
     }
     
-    update(force = false) {
+    update(force = false){
         const t = now()
         if (!force && t - this._lastUpdateTime < HUD.INTERVAL)
             return

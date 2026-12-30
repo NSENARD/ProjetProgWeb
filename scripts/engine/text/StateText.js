@@ -45,13 +45,13 @@ class StateText {
     // Sélection de l'état
     // ---------------------------------------------------------------------
 
-    static getActiveState(entity) {
+    static getActiveState(entity){
         const effects = entity.effects
 
-        for (const state of StateText.STATES) {
+        for (const state of StateText.STATES){
             let selected = null
 
-            for (const effect of effects.values()) {
+            for (const effect of effects.values()){
                 if (effect.isExpired) continue
                 if (!effect.hasTag(state.tag)) continue
 
@@ -72,7 +72,7 @@ class StateText {
     // ---------------------------------------------------------------------
 
     // Fourni par ChatGPT
-    static render(ctx, entity) {
+    static render(ctx, entity){
         const state = StateText.getActiveState(entity)
 
         if (!state) return

@@ -8,7 +8,7 @@ class FloatingText {
     static DISAPPEAR_DURATION = 450
 
     // Écrit à la main
-    constructor({ target, lifetime = FloatingText.LIFETIME }) {
+    constructor({ target, lifetime = FloatingText.LIFETIME }){
         this._target = target
         this._lifetime = lifetime
         this._ttl = lifetime
@@ -21,10 +21,10 @@ class FloatingText {
     get progress(){ return this.elapsedTime/this.lifetime }
     get isExpired(){ return this.ttl <= 0 }
     get position(){ return this.target.position }
-    get scale() {
+    get scale(){
         return TextAnimation.appear(this.elapsedTime, FloatingText.APPEAR_DURATION)
     }
-    get opacity() {
+    get opacity(){
         return TextAnimation.disappear(
             this.ttl,
             FloatingText.DISAPPEAR_DURATION
@@ -39,7 +39,7 @@ class FloatingText {
         throw new Error("renderContent must be implemented")
     }
 
-    render(ctx) {
+    render(ctx){
         if (this.isExpired) return
 
         const { x, y } = this.position

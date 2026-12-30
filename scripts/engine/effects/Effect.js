@@ -27,28 +27,28 @@ class Effect {
         this.TAGS.SILENCED, this.TAGS.SLOWED
     ])
 
-    static ghosted(duration = 1000) {
+    static ghosted(duration = 1000){
         return {
             id: "ghosted", duration, category: this.CATEGORIES.BUFF,
             family: this.FAMILIES.GHOST, tags: [this.TAGS.GHOSTED]
         }
     }
 
-    static rooted(duration = 2000) {
+    static rooted(duration = 2000){
         return {
             id: "rooted", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.ROOTED]
         }
     }
 
-    static stunned(duration = 2000) {
+    static stunned(duration = 2000){
         return {
             id: "stunned", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.STUNNED]
         }
     }
 
-    static slowed(amount, duration = 2000) {
+    static slowed(amount, duration = 2000){
         return {
             id: "slowed", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.SLOWED],
@@ -56,7 +56,7 @@ class Effect {
         }
     }
 
-    static burning(dps, damageType, duration = 3000, interval = 1000) {
+    static burning(dps, damageType, duration = 3000, interval = 1000){
         return {
             id: "burning", duration, category: this.CATEGORIES.DEBUFF,
             family: this.FAMILIES.BURN, tags: [this.TAGS.BURNING],
@@ -64,7 +64,7 @@ class Effect {
         }
     }
 
-    static berserk(duration = 5000) {
+    static berserk(duration = 5000){
         return new Effect({
             id: "berserk", duration, category: this.CATEGORIES.BUFF,
             tags: [this.TAGS.BERSERK],

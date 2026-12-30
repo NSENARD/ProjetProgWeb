@@ -11,7 +11,7 @@ function distancePointCircle(x, y, cx, cy, radius){
 }
 
 // Écrit à la main par Baha Zlitni
-function circleCollision(x1, y1, r1, x2, y2, r2) {
+function circleCollision(x1, y1, r1, x2, y2, r2){
     return (x2 - x1)**2 + (y2 - y1)**2 <= (r1 + r2)**2
 }
 
@@ -66,7 +66,7 @@ function rectangleCollision(
 function circleRectangleCollision(
     cx, cy, r,
     rx, ry, rw, rh, angle
-) {
+){
     const dx = cx - rx
     const dy = cy - ry
 
@@ -89,7 +89,7 @@ function circleRectangleCollision(
 
 // Écrit à la main par Baha Zlitni
 function detectCircleCollision(circle, hitbox){
-    switch (hitbox.shape) {
+    switch (hitbox.shape){
         case "rectangle":
             return circleRectangleCollision(
                 circle.cx, circle.cy, circle.radius,
@@ -109,9 +109,9 @@ function detectCircleCollision(circle, hitbox){
 
 // Écrit à la main par Baha Zlitni
 function detectCollision(hitbox1, hitbox2){
-    switch (hitbox1.shape) {
+    switch (hitbox1.shape){
         case "rectangle":
-            switch (hitbox2.shape) {
+            switch (hitbox2.shape){
                 case "rectangle":
                     return rectangleCollision(
                         hitbox1.x, hitbox1.y, hitbox1.width, hitbox1.height, hitbox1.angle,
@@ -129,7 +129,7 @@ function detectCollision(hitbox1, hitbox2){
             }
 
         case "circle":
-            switch (hitbox2.shape) {
+            switch (hitbox2.shape){
                 case "rectangle":
                     return circleRectangleCollision(
                         hitbox1.x, hitbox1.y, hitbox1.width/2,
@@ -152,7 +152,7 @@ function detectCollision(hitbox1, hitbox2){
 }
 
 // Fourni par ChatGPT
-function rayInLocalSpace(ray, hitbox) {
+function rayInLocalSpace(ray, hitbox){
     const angle = hitbox.angle
 
     const cos = Math.cos(angle)
@@ -172,7 +172,7 @@ function rayInLocalSpace(ray, hitbox) {
 }
 
 // Fourni par ChatGPT
-function intersectRayCircle(ray, hitbox) {
+function intersectRayCircle(ray, hitbox){
     const [ux, uy] = ray.vector
 
     const dx = ray.x - hitbox.x
@@ -197,7 +197,7 @@ function intersectRayCircle(ray, hitbox) {
 }
 
 // Fourni par ChatGPT
-function intersectRayRect(ray, hitbox) {
+function intersectRayRect(ray, hitbox){
     const { x, y, ux, uy } = rayInLocalSpace(ray, hitbox)
 
     const hw = hitbox.width/2
@@ -211,10 +211,10 @@ function intersectRayRect(ray, hitbox) {
         [y, uy, hh]
     ]
 
-    for (const [position, direction, extent] of axes) {
+    for (const [position, direction, extent] of axes){
 
         // Le rayon est parallèle aux limites définies sur cet axe.
-        if (direction === 0) {
+        if (direction === 0){
             if (Math.abs(position) > extent)
                 return null
 
@@ -239,7 +239,7 @@ function intersectRayRect(ray, hitbox) {
 
 // Écrit à la main par Baha Zlitni
 function intersectRayShape(ray, hitbox){
-    switch (hitbox.shape) {
+    switch (hitbox.shape){
         case "circle": return intersectRayCircle(ray, hitbox)
         case "rectangle": return intersectRayRect(ray, hitbox)
         default: throw new Error(`Unsupported hitbox: ${hitbox.shape}`)
