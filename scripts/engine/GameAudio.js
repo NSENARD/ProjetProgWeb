@@ -2,7 +2,7 @@
 
 // Architecture par Baha Zlitni, implémentation par Senard Noé
 class GameAudio {
-    static FPS = 24
+    static FPS = 12
     static INTERVAL = 1000/GameAudio.FPS
     static LASER_START_SRC = "laser/start-laser.mp3"
     static LASER_LOOP_SRC = "laser/laser-hum.mp3"
@@ -225,7 +225,7 @@ class GameAudio {
         else if(target instanceof MetallicMeteorite){
             // TODO
             if(isCritical){
-                this.playSfx("bullet/hits/metallic-meteorite.mp3")
+                this.playSfx("bullet/hits/metallic-meteorite-critical.mp3")
             }
             else {
                 this.playSfx("bullet/hits/metallic-meteorite.mp3")
@@ -270,10 +270,7 @@ class GameAudio {
     }
 
     playEnteringState(player, tag){
-        if(tag === Effect.TAGS.INVULNERABLE || tag === Effect.TAGS.IMMUNE_TO_CROWD_CONTROL)
-            this.playSfx(`effects/shield-on.mp3`)
-        else
-            this.playSfx(`effects/${tag}.mp3`)
+        this.playSfx(`effects/${tag}.mp3`)
     }
 
     playCleansed(player){
