@@ -74,7 +74,7 @@ class Meteorite extends Obstacle {
 
     // Proposé par ChatGPT
     get trailIntensity(){
-        if(this.isRemoved || !this.isAlive) return 0
+        if(!this.isActive) return 0
         const speed = clamp(0, this.speed/Math.max(1, this.constructor.STATS.speed), 1.5)
         return 0.65 + 0.35*speed
     }

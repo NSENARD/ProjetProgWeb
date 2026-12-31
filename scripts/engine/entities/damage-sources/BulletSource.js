@@ -37,6 +37,7 @@ class BulletSource extends DamageSource {
     }
 
     emitProjectiles(spawn){
+        if(!this.canAttack) return
         const { x, y } = this.position
         const angle = this.angle
         const damage = this.damage
@@ -49,7 +50,7 @@ class BulletSource extends DamageSource {
             criticalChance = 0,
             criticalDamage = 0,
             lethality = 0,
-            armorPenetration = 0
+            armorPenetration = 0,
         } = this.parent.effectiveStats
 
         for (let i = 0; i < count; i++){
@@ -76,7 +77,8 @@ class BulletSource extends DamageSource {
                     size,
                     range,
                     lethality,
-                    armorPenetration
+                    armorPenetration,
+                    luck: this.luck
                 },
                 isCritical,
             })
@@ -84,8 +86,7 @@ class BulletSource extends DamageSource {
     }
 
     fire(dt, spawn){
-        if (dt <= 0) return
-        if (!this.parent.isAlive || !this.canAttack) return
+        if (dt <= 0 || !this.canAttack) return
 
         this._attackProgress += (this.parent.effectiveStats.attackSpeed ?? 1)*dt/1000
 

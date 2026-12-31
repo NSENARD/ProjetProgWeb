@@ -19,13 +19,17 @@ class DamageSource extends GameObject {
     }
 
     get parent(){ return this._parent }
+    get luck(){ return this.parent.luck }
+    get isActive(){ return super.isActive && this.parent.isActive }
     get onHitEffects(){ return this._onHitEffects.values() }
     removeOnHitEffect(id){ this._onHitEffects.delete(id) }
-    addOnHitEffect(effect){ this._onHitEffects.set(effect.id, effect) }
+    addOnHitEffect(effect){
+        if(this.isActive) this._onHitEffects.set(effect.id, effect)
+    }
     clearOnHitEffects(){ this._onHitEffects.clear() }
 
-    update(dt){
-        super.update(dt)
+    updateActive(dt){
+        super.updateActive(dt)
         for(const effect of this.onHitEffects){
             effect.update(dt)
             if(effect.isExpired) this.removeOnHitEffect(effect.id)
@@ -56,14 +60,14 @@ class DamageSource extends GameObject {
 
     // Autorisations d'attaque
     get canAttack(){
-        return this.parent.canAttack
+        return this.isActive && this.parent.canAttack
             && !this.isStunned
             && !this.isSuppressed
             && !this.isDisarmed
     }
 
     get canCast(){
-        return this.parent.canCast
+        return this.isActive && this.parent.canCast
             && !this.isStunned
             && !this.isSuppressed
             && !this.isSilenced

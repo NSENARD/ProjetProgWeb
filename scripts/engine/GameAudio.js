@@ -5,7 +5,7 @@ class GameAudio {
     static FPS = 24
     static INTERVAL = 1000/GameAudio.FPS
     static LASER_START_SRC = "laser/start-laser.mp3"
-    static LASER_LOOP_SRC = null
+    static LASER_LOOP_SRC = "laser/laser-hum.mp3"
     static GAME_OVER_SRC = "game/game-over.mp3"
 
     static start(audio){
@@ -65,6 +65,12 @@ class GameAudio {
         events.addEventListener("game-resumed", () => this.gameResumed())
         events.addEventListener("game-ended", () => this.gameEnded())
 
+        events.addEventListener("player-effect-applied", e => this.playApplyingEffect(e.detail.player, e.detail.effect))
+        events.addEventListener("player-entered-state", e => this.playEnteringState(e.detail.player, e.detail.tag))
+        events.addEventListener("cleansed", e => this.playCleansed(e.detail.player))
+
+        events.addEventListener("player-laser-exhausted", () => this.playLaserExhausted())
+
         events.addEventListener("levelup", e => this.playLevelUp(e.detail.level))
     }
 
@@ -92,6 +98,7 @@ class GameAudio {
     }
 
     startLaserSfx(laserSource){
+        if(!laserSource.isActivated) return
         if(!GameAudio.LASER_START_SRC && !GameAudio.LASER_LOOP_SRC) return
         let data = this._lasers.get(laserSource.id)
         if(!data){
@@ -103,24 +110,12 @@ class GameAudio {
         if(data.active) this.stopLaserSfx(data)
         data.active = true
         data.startAudio = this.playSfx(GameAudio.LASER_START_SRC)
-        const { startAudio, loopAudio } = data
-        if(!loopAudio) return
-        if(!startAudio){
-            GameAudio.start(loopAudio)
-            return
-        }
-
-        // Un tir interrompu pendant le démarrage ne doit pas lancer la boucle.
-        startAudio.onended = startAudio.onerror = () => {
-            if(this._lasers.get(laserSource.id) === data && laserSource.isActive && this.game.isRunning)
-                GameAudio.start(loopAudio)
-        }
+        if(data.loopAudio) GameAudio.start(data.loopAudio)
     }
 
     stopLaserSfx(data){
         data.active = false
         if(data.startAudio){
-            data.startAudio.onended = data.startAudio.onerror = null
             GameAudio.stop(data.startAudio)
             this._sfx = this._sfx.filter(sfx => sfx !== data.startAudio)
             data.startAudio = null
@@ -162,24 +157,27 @@ class GameAudio {
 
     playEntityDestroyed(entity){
         if(entity instanceof RockyMeteorite){
-            // TODO
+            if(entity.isDebris)
+                this.playSfx("meteorite/rocky-debris-destroyed.mp3")
+            else
+                this.playSfx("meteorite/rocky-destroyed.mp3")
         }
         else if(entity instanceof VolcanicMeteorite){
-            // TODO
+            this.playSfx("meteorite/volcanic-destroyed.mp3")
         }
         else if(entity instanceof MetallicMeteorite){
-            // TODO
+            this.playSfx("meteorite/metallic-destroyed.mp3")
         }
         else if(entity instanceof CrystalMeteorite){
-            // TODO
+            this.playSfx("meteorite/crystal-destroyed.mp3")
         }
         else if(entity instanceof Rocket){
             // Rocket detonation
             if(entity.isCritical){
-                // TODO
+                this.playSfx("rocket/rocket-detonation-critical.mp3")
             }
             else {
-                // TODO
+                this.playSfx("rocket/rocket-detonation.mp3")
             }
         }
     }
@@ -215,7 +213,7 @@ class GameAudio {
 
             }
         }
-        else if(target instanceof RockyMeteorite){
+        else if(target instanceof VolcanicMeteorite){
             // TODO
             if(isCritical){
 
@@ -227,19 +225,19 @@ class GameAudio {
         else if(target instanceof MetallicMeteorite){
             // TODO
             if(isCritical){
-
+                this.playSfx("bullet/hits/metallic-meteorite.mp3")
             }
             else {
-
+                this.playSfx("bullet/hits/metallic-meteorite.mp3")
             }
         }
         else if(target instanceof CrystalMeteorite){
             // TODO
             if(isCritical){
-
+                this.playSfx("bullet/hits/crystal-meteorite.mp3")
             }
             else {
-
+                this.playSfx("bullet/hits/crystal-meteorite.mp3")
             }
         }
     }
@@ -257,47 +255,67 @@ class GameAudio {
     }
 
     playUltimateUsed(player){
-        if(!(player instanceof Player)) return
         // TODO
     }
 
     playPlayerDied(player){
-        if(!(player instanceof Player)) return
         // TODO
     }
 
+    playApplyingEffect(player, effect){
+        if(effect.category === Effect.CATEGORIES.BUFF)
+            this.playSfx(`effects/buff.mp3`)
+        else if(effect.category === Effect.CATEGORIES.NERF)
+            this.playSfx(`effects/nerf.mp3`)
+    }
+
+    playEnteringState(player, tag){
+        if(tag === Effect.TAGS.INVULNERABLE || tag === Effect.TAGS.IMMUNE_TO_CROWD_CONTROL)
+            this.playSfx(`effects/shield-on.mp3`)
+        else
+            this.playSfx(`effects/${tag}.mp3`)
+    }
+
+    playCleansed(player){
+        this.playSfx("effects/cleansed.mp3")
+    }
+
     playPlayerCollision(player, entity){
-        if(!(player instanceof Player)) return
+        if(player.isInvulnerable){
+            this.playSfx("player/collision/collision-while-invulnerable.mp3")
+            return
+        }
 
         if(entity instanceof RockyMeteorite){
-            // TODO
+            this.playSfx("player/collision/rocky-meteorite.mp3")
         }
-        else if(entity instanceof RockyMeteorite){
-            // TODO
+        else if(entity instanceof VolcanicMeteorite){
+            this.playSfx("player/collision/volcanic-meteorite.mp3")
         }
         else if(entity instanceof MetallicMeteorite){
-            // TODO
+            this.playSfx("player/collision/metallic-meteorite.mp3")
         }
         else if(entity instanceof CrystalMeteorite){
-            // TODO
+            this.playSfx("player/collision/crystal-meteorite.mp3")
         }
+    }
+
+    playLaserExhausted(){
+        this.playSfx("laser/laser-exhausted.mp3")
     }
 
     updateLasers(){
         for(const [id, data] of this._lasers){
             const { laserSource, loopAudio } = data
-            const parent = laserSource.parent
-
-            if(loopAudio?.error || laserSource.isRemoved || parent.isRemoved ||
-                (parent instanceof DamageableEntity && !parent.isAlive)){
+            if(loopAudio?.error || !laserSource.isActive){
                 this.removeLaserSfx(id)
                 continue
             }
 
-            if(laserSource.isActive && !data.active)
+            if(laserSource.isActivated && !data.active)
                 this.startLaserSfx(laserSource)
 
-            else if(!laserSource.isActive && data.active)
+            else if(!laserSource.isActivated && data.active)
                 this.stopLaserSfx(data)
         }
     }

@@ -46,10 +46,16 @@ class Projectile extends Entity {
     get onHitEffects(){ return this._onHitEffects.values() }
 
     get isExpired(){ return false }
+    get isActive(){ return super.isActive && !this.isExpired }
     get isCritical(){ return this._isCritical }
 
     canHit(entity){
-        if (!(entity instanceof DamageableEntity) || !entity.isAlive || entity.isRemoved) return false
+        return this.isActive && this.isValidTarget(entity)
+    }
+
+    // L'onde de choc conserve les règles de ciblage après la destruction de la roquette.
+    isValidTarget(entity){
+        if (!(entity instanceof DamageableEntity) || !entity.isActive) return false
         if (this.ownerId == null) return true
         return entity.id !== this.ownerId 
             && entity.ownerId !== this.ownerId 
@@ -57,6 +63,7 @@ class Projectile extends Entity {
     }
 
     move(distance){
+        if(!this.canMove) return
         const [vx, vy] = this.vector
         this.x += vx*distance
         this.y += vy*distance

@@ -27,7 +27,7 @@ class TrailEmitter {
     }
 
     update(dt, spawn){
-        if(dt <= 0 || this.source.isRemoved) return
+        if(dt <= 0 || !this.source.isActive) return
 
         const previous = this._previousPosition
         const current = this.position

@@ -14,19 +14,16 @@ class DamageableEntity extends Entity {
     get hp(){ return this._hp.amount }
     get hpPercentage(){ return this._hp.percentage }
 
-    receiveDamage(amount){ return this._hp.consume(amount) }
-    heal(amount){
-        if (this.isAlive) return this._hp.gain(amount)
-        return 0
-    }
+    receiveDamage(amount){ return this.isActive ? this._hp.consume(amount) : 0 }
+    heal(amount){ return this.isActive ? this._hp.gain(amount) : 0 }
 
     // Prédicats.
     get isAlive(){ return !this._hp.isEmpty }
+    get isActive(){ return super.isActive && this.isAlive }
     get isImmuneToPhysicalDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_PHYSICAL_DAMAGE) }
     get isImmuneToMagicDamage(){ return this.hasEffectTag(Effect.TAGS.IMMUNE_TO_MAGIC_DAMAGE) }
-    canCollideWith(entity){ return this.isAlive && super.canCollideWith(entity) }
     canTakeDamage(type){
-        if(!this.isAlive || this.isInvulnerable) return false
+        if(!this.isActive || this.isInvulnerable) return false
         switch(type){
             case "true": return true
             case "magic": return !this.isImmuneToMagicDamage
@@ -44,9 +41,8 @@ class DamageableEntity extends Entity {
     }
 
     // Mise à jour.
-    update(dt){
-        if (!this.isAlive) return
-        super.update(dt)
+    updateActive(dt){
+        super.updateActive(dt)
         this._hp.update(dt)
     }
 }

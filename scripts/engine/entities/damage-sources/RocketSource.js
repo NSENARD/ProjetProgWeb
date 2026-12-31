@@ -57,7 +57,7 @@ class RocketSource extends DamageSource {
     get cooldownRemaining(){ return this._cooldownRemaining  }
 
     get isReady(){
-        return this.parent.isAlive && this.canAttack && this.cooldownRemaining <= 0
+        return this.canAttack && this.cooldownRemaining <= 0
             && this.parent.mana >= this.effectiveStats.rocketManaConsumption
     }
 
@@ -66,8 +66,8 @@ class RocketSource extends DamageSource {
         this._cooldownRemaining = this.cooldown
     }
 
-    update(dt){
-        super.update(dt)
+    updateActive(dt){
+        super.updateActive(dt)
         this._cooldownRemaining = Math.max(0, this.cooldownRemaining - dt)
     }
 
@@ -98,6 +98,7 @@ class RocketSource extends DamageSource {
             magicPenetration: parent.effectiveStats.magicPenetration ?? 0,
             flatMagicPenetration: parent.effectiveStats.flatMagicPenetration ?? 0,
             explosionRadius: this.effectiveStats.rocketExplosionRadius,
+            luck: this.luck
         }
 
         spawn({

@@ -38,7 +38,7 @@ class CombatResource {
     }
 
     update(dt){
-        if (this.isFull) return
-        this.gain(this.regen*dt/1000)
+        // Le setter borne aussi les pertes de mana et les baisses de capacité.
+        this.amount += this.regen*dt/1000
     }
 }

@@ -1,6 +1,6 @@
-// scripts/engine/particles/ParticleSystem.js
+// scripts/engine/systems/ParticleSystem.js
 
-// Écrit à la main par Senard Noé, relu par Baha Zlitni
+// Écrit à la main par Senard Noé, relu/modifié par Baha Zlitni
 class ParticleSystem {
     constructor(){
         this._emitters = new Map()

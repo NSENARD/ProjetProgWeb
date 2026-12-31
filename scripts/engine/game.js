@@ -29,6 +29,7 @@ class Game {
 
         this.backgroundImage = null
         this.player = null
+        this.playerEventController = null
 
         this.canvas = null
         this.ctx = null
@@ -48,6 +49,7 @@ class Game {
         this.dt = 0
         this._elapsedTime = 0
         this.obstacleWaveSystem = null
+        this.dropSystem = null
 
         this.events = new EventTarget()
         this.hud = null
@@ -114,7 +116,7 @@ class Game {
     get timeScale(){
         return Game.TIME_SCALES[this.timeScaleIndex]
     }
-    
+
     // ---------------------------------------------------------------------
     // Cycle de vie
     // ---------------------------------------------------------------------
@@ -124,6 +126,7 @@ class Game {
         this.reset()
         this.initializeCanvas()
         this.createPlayer()
+        this.bindPlayerEvents()
         this.bindInputs()
 
         this.startTime = this.time = now()
@@ -153,6 +156,7 @@ class Game {
         this.dt = 0
         this._elapsedTime = 0
         this.obstacleWaveSystem = new ObstacleWaveSystem(this)
+        this.dropSystem = new DropSystem(this)
         
         if(this.combatTextSystem) this.combatTextSystem.clear()
         this.combatTextSystem = new CombatTextSystem()
@@ -200,14 +204,14 @@ class Game {
         this.isRunning = false
         this.clearInputs()
         this.dt = 0
-        if (showDialog && this.player?.isAlive)
+        if (showDialog && this.player?.isActive)
             this.emit("game-paused", { score: this.finalScore, wave: this.obstacleWaveSystem.level })
     }
 
     // Écrit à la main par Baha Zlitni
     resumeGame(){
         if (this.intervalId === null || this.isRunning) return
-        if (!this.player?.isAlive) return
+        if (!this.player?.isActive) return
 
         this.gameDialog.close()
         this.realTime = now()
@@ -218,6 +222,7 @@ class Game {
 
     // Écrit à la main par Baha Zlitni
     end(){
+        this.playerEventController?.abort()
         if(this.intervalId === null) return
 
         this.pauseGame(false)
@@ -384,7 +389,7 @@ class Game {
 
     // Écrit à la main par Baha Zlitni
     updateDamageOverTime(entity){
-        for (const effect of entity.effects.values()){
+        for (const effect of entity.effects){
             if (!effect.damageOverTime) continue
             if (effect.hasTag(Effect.TAGS.BURNING) && entity.isImmuneToBurnDamage) continue
             const { source, damage: dps, type, interval } = effect.damageOverTime
@@ -392,7 +397,7 @@ class Game {
             const seconds = (interval ?? Math.min(this.dt, effect.ttl))/1000
             for (let i = 0; i < ticks; i++){
                 this.dealDamage(source, entity, dps * seconds, type)
-                if (!entity.isAlive) return
+                if (!entity.isActive) return
             }
         }
     }
@@ -400,12 +405,9 @@ class Game {
     // Écrit à la main par Baha Zlitni
     updateEntities(){
         for (const entity of this.entities){
-            if (entity instanceof DamageableEntity){
-                if (entity.effects.size && entity.isAlive) this.updateDamageOverTime(entity)
-                if (!entity.isAlive) continue
-            }
-            if (entity instanceof Rocket) entity.update(this.dt, this.entities)
-            else entity.update(this.dt)
+            if (!entity.isActive) continue
+            if (entity instanceof DamageableEntity) this.updateDamageOverTime(entity)
+            entity.update(this.dt, this.entities)
         }
     }
 
@@ -413,7 +415,7 @@ class Game {
     updateObstacleMovement(){
         const seconds = this.dt/1000
         for (const obstacle of this.entities){
-            if(!(obstacle instanceof Obstacle)) continue
+            if(!(obstacle instanceof Obstacle) || !obstacle.canMove) continue
             const [vx, vy] = obstacle.velocity
 
             obstacle.x += vx*seconds
@@ -424,7 +426,7 @@ class Game {
     // Écrit à la main par Senard Noé, relu par Baha Zlitni et Selim Boudehane
     updatePlayerMovement(){
         const player = this.player
-        if (!player.isAlive) return
+        if (!player.isActive) return
         
         const keys = this.keysPressed
 
@@ -473,14 +475,15 @@ class Game {
     // Écrit à la main par Baha Zlitni
     updatePlayerKeys(){
         const player = this.player
+        if (!player.isActive) return
 
         const laser = player.mainLaserSource
-        const wasActive = laser.isActive
+        const wasActivated = laser.isActivated
 
         if (this.keysPressed[player.fireLaserKey]) laser.activate()
         else laser.disactivate()
 
-        if (!wasActive && laser.isActive)
+        if (!wasActivated && laser.isActivated)
             this.emit("laser-started", { laserSource: laser })
 
         if(this.keysDownOnce[this.player.fireLeftRocketKey])
@@ -489,10 +492,7 @@ class Game {
         if(this.keysDownOnce[this.player.fireRightRocketKey])
             player.rightRocketSource.fire(config => this.spawnRocket(config))
     
-        if(this.keysDownOnce[this.player.ultimateKey]){
-            const used = this.player.useUltimate()
-            if(used) this.emit("ultimate-used", { player: this.player })
-        }
+        if(this.keysDownOnce[player.ultimateKey]) player.useUltimate()
     }
 
     // ---------------------------------------------------------------------
@@ -500,8 +500,40 @@ class Game {
     // ---------------------------------------------------------------------
 
     // Écrit à la main par Baha Zlitni
+    bindPlayerEvents(){
+        // Pourquoi AbortContoller? C'est pour enlever les listeneurs d'avant.
+        this.playerEventController?.abort()
+        this.playerEventController = new AbortController()
+        const { signal } = this.playerEventController
+        const player = this.player
+        const events = player.events
+
+        events.addEventListener("main-laser-exhausted", () => {
+            this.emit("player-laser-exhausted", { player })
+        }, { signal })
+
+        events.addEventListener("effect-applied", e => {
+            this.emit("player-effect-applied", { player, effect: e.detail.effect })
+        }, { signal })
+
+        events.addEventListener("state-entered", e => {
+            const { tag } = e.detail
+            this.emit("player-entered-state", { player, tag })
+        }, { signal })
+
+        events.addEventListener("cleansed", () => {
+            this.emit("cleanse-used", { player })
+        }, { signal })
+
+        events.addEventListener("ultimate-used", () => {
+            this.emit("ultimate-used", { player })
+        }, { signal })
+    }
+
+
+    // Écrit à la main par Baha Zlitni
     grantXP(player, amount){
-        if (amount <= 0 || player.isMaxLevel) return
+        if (!player.isActive || amount <= 0 || player.isMaxLevel) return
 
         const levelsGained = player.gainXP(amount)
 
@@ -571,8 +603,7 @@ class Game {
     // Écrit à la main par Baha Zlitni, Selim Boudehane et Senard Noé
     dealDamage(source, target, amount, type, { critical = false } = {}){
         if (!(target instanceof DamageableEntity)) return 0
-        if(target.isRemoved) return 0
-        if (!target.isAlive || !target.canTakeDamage(type)) return 0
+        if (!target.canTakeDamage(type)) return 0
         if (amount <= 0) return 0
 
         let damage = amount
@@ -635,8 +666,7 @@ class Game {
         )
 
         if (!target.isAlive){
-            if (target instanceof Obstacle && !this.player.isMaxLevel){
-
+            if (target instanceof Obstacle && this.player.isActive && !this.player.isMaxLevel){
                 const xpGained = target.effectiveStats.xpReward ?? 0
                 this.grantXP(this.player, xpGained)
                 this.emit("xp-gained", { xpGained })
@@ -645,6 +675,8 @@ class Game {
             if(target === this.player)
                 this.emit("player-died", { player: this.player })
             
+
+            this.dropSystem.drop(target, source.luck)
             this.destroy(target)
         }
 
@@ -660,7 +692,7 @@ class Game {
 
             for(const shockwave of explosion.shockwaves){
                 for(const entity of this.entities){
-                    if(source instanceof Rocket && !source.canHit(entity)) continue
+                    if(source instanceof Rocket && !source.isValidTarget(entity)) continue
                     if(!shockwave.tryHit(entity)) continue
 
                     const r = distancePointCircle(
@@ -687,11 +719,11 @@ class Game {
     updatePassiveAttacks(){
         for (const entity of this.entities){
             if (!(entity instanceof ArmedEntity)) continue
-            if (!entity.isAlive) continue
+            if (!entity.isActive) continue
 
             for(const source of entity.damageSources){
                 if (!(source instanceof BulletSource)) continue
-                const bulletShot = source.fire(this.dt, config => this.spawnBullet(config))
+                source.fire(this.dt, config => this.spawnBullet(config))
             }
         }
     }
@@ -700,7 +732,7 @@ class Game {
     updateLaserAttacks(){
         for (const entity of this.entities){
             if (!(entity instanceof ArmedEntity)) continue
-            if (!entity.isAlive) continue
+            if (!entity.isActive) continue
 
             for(const source of entity.damageSources){
                 if (!(source instanceof LaserSource)) continue
@@ -717,7 +749,7 @@ class Game {
 
     // Écrit à la main par Baha Zlitni
     handlePlayerObstaclesCollision(){
-        if (!this.player.isAlive) return
+        if (!this.player.isActive) return
 
         for (const obstacle of this.entities){
             if(!(obstacle instanceof Obstacle)) continue
@@ -737,7 +769,7 @@ class Game {
             this.emit("player-collision", { player: this.player, entity: obstacle } )
 
             // Si le joueur est toujours en vie, appliquer les effets de la collision.
-            if (this.player.isAlive){
+            if (this.player.isActive){
                 const config = obstacle.onImpactConfig
                 if(config){
                     if(config.effects){
@@ -785,7 +817,7 @@ class Game {
                 )
 
                 // Appliquer les effets à l'impact.
-                if(target.isAlive){
+                if(target.isActive){
                     for(const effect of bullet.onHitEffects)
                         target.addEffect(effect)
                 }
@@ -820,17 +852,19 @@ class Game {
     // Nettoyage
     // ---------------------------------------------------------------------
     // Écrit à la main par Baha Zlitni
-    cleanupDeadEntities(){
+    cleanupInactiveEntities(){
         for (const entity of this.entities){
-            if (entity instanceof DamageableEntity && !entity.isAlive)
-                this.destroy(entity)
+            if (entity.isActive) continue
+            // Un retrait explicite ne déclenche ni explosion ni fragmentation.
+            if (entity.isRemoved) this.removeEntity(entity.id)
+            else this.destroy(entity)
         }
     }
 
     // Écrit à la main par Baha Zlitni
     cleanupObstacles(){
         for (const obstacle of this.entities){
-            if(!(obstacle instanceof Obstacle)) continue
+            if(!(obstacle instanceof Obstacle) || !obstacle.isActive) continue
             const x = obstacle.x
             const y = obstacle.y
 
@@ -850,14 +884,6 @@ class Game {
     }
 
     // Écrit à la main par Baha Zlitni
-    cleanupProjectiles(){
-        for (const entity of this.entities){
-            if (!(entity instanceof Projectile)) continue
-            if (entity.isExpired) this.destroy(entity)
-        }
-    }
-
-    // Écrit à la main par Baha Zlitni
     cleanupExplosions(){
         this.explosions = this.explosions.filter(explosion => !explosion.isExpired)
     }
@@ -872,7 +898,6 @@ class Game {
         this.updateTime()
         this.obstacleWaveSystem.update(this.dt)
         this.updateEntities()
-        this.cleanupDeadEntities()
 
         this.updateObstacleMovement()
         this.cleanupObstacles()
@@ -883,15 +908,15 @@ class Game {
         this.handleCollisions()
         this.updateExplosions()
     
-        this.cleanupProjectiles()
-        this.cleanupDeadEntities()
+        this.cleanupInactiveEntities()
         this.cleanupExplosions()
 
+        this.dropSystem.update(this.dt)
         this.particleSystem.update(this.dt)
         this.combatTextSystem.update(this.dt)
         this.audio.update()
 
-        if (!this.player.isAlive){
+        if (!this.player.isActive){
             this.emit("game-over", { score: this.finalScore, wave: this.obstacleWaveSystem.level })
             this.end()
         }
@@ -914,6 +939,7 @@ class Game {
     // Écrit à la main par Baha Zlitni
     renderSprites(){
         for (const entity of this.entities){
+            if (!entity.isActive) continue
             const sprite = entity.sprite
             if(!sprite) continue
             if(!sprite.complete || !sprite.naturalWidth) continue
@@ -938,7 +964,7 @@ class Game {
     // Écrit à la main par Baha Zlitni
     renderBullets(){
         for (const entity of this.entities){
-            if (!(entity instanceof Bullet)) continue
+            if (!(entity instanceof Bullet) || !entity.isActive) continue
             drawPixelBullet(this.ctx, entity)
         }
     }
@@ -966,6 +992,7 @@ class Game {
     // Écrit à la main par Baha Zlitni
     renderEffects(){
         for (const entity of this.entities){
+            if (!entity.isActive) continue
             if (entity.isBurning)
                 drawBurningEffect(this.ctx, entity, this.time)
 
@@ -974,6 +1001,16 @@ class Game {
 
             if (entity.isSlowed)
                 drawSlowedEffect(this.ctx, entity, this.time)
+
+            // Les projectiles sont invulnérables par nature.
+            if (entity instanceof Projectile) continue
+
+            const immuneToCC = entity.isImmuneToCrowdControl
+            if (entity.isInvulnerable)
+                drawBarrierEffect(this.ctx, entity, this.time, GOLD_BARRIER, immuneToCC ? 6 : 0)
+
+            if (immuneToCC)
+                drawBarrierEffect(this.ctx, entity, this.time, PURPLE_BARRIER)
         }
     }
 
@@ -981,6 +1018,7 @@ class Game {
     render(){
         this.renderBackground()
         this.particleSystem.render(this.ctx)
+        this.dropSystem.render(this.ctx)
         this.renderSprites()
         this.renderEffects()
         this.renderLasers()

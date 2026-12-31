@@ -36,7 +36,7 @@ class CombatTextSystem {
 
     renderStates(ctx, entities){
         for (const entity of entities){
-            if (entity instanceof DamageableEntity && entity.isAlive)
+            if (entity instanceof DamageableEntity && entity.isActive)
                 StateText.render(ctx, entity)
         }
     }

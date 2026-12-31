@@ -17,7 +17,7 @@ class Effect {
         BURNING: "burning",
         SLOWED: "slowed",
     })
-    static CATEGORIES = Object.freeze({ BUFF: "buff", DEBUFF: "debuff", NEUTRAL: "neutral" })
+    static CATEGORIES = Object.freeze({ BUFF: "buff", NERF: "nerf", NEUTRAL: "neutral" })
     static FAMILIES = Object.freeze({
         CROWD_CONTROL: "crowd-control", IMMUNITY: "immunity", MODIFIER: "modifier",
         BURN: "burn", GHOST: "ghost", SUPPRESSION: "suppression"
@@ -27,56 +27,57 @@ class Effect {
         this.TAGS.SILENCED, this.TAGS.SLOWED
     ])
 
-    static ghosted(duration = 1000){
+    static MIN_TIER = 1
+    static MAX_TIER = 5
+
+    static tier(value = 1){
+        return clamp(Effect.MIN_TIER, Math.floor(value), Effect.MAX_TIER)
+    }
+
+    // Les impacts conservent leurs durées et dégâts de base au premier palier.
+    static ghosted(duration = 1000, tier = 1){
         return {
-            id: "ghosted", duration, category: this.CATEGORIES.BUFF,
-            family: this.FAMILIES.GHOST, tags: [this.TAGS.GHOSTED]
+            id: "ghosted", tier, duration: duration*(1 + 0.25*(tier - 1)),
+            category: this.CATEGORIES.BUFF, family: this.FAMILIES.GHOST,
+            tags: [this.TAGS.GHOSTED]
         }
     }
 
-    static rooted(duration = 2000){
+    static rooted(duration = 2000, tier = 1){
         return {
-            id: "rooted", duration, category: this.CATEGORIES.DEBUFF,
-            family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.ROOTED]
+            id: "rooted", tier, duration: duration*(1 + 0.1*(tier - 1)),
+            category: this.CATEGORIES.NERF, family: this.FAMILIES.CROWD_CONTROL,
+            tags: [this.TAGS.ROOTED]
         }
     }
 
-    static stunned(duration = 2000){
+    static stunned(duration = 2000, tier = 1){
         return {
-            id: "stunned", duration, category: this.CATEGORIES.DEBUFF,
-            family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.STUNNED]
+            id: "stunned", tier, duration: duration*(1 + 0.05*(tier - 1)),
+            category: this.CATEGORIES.NERF, family: this.FAMILIES.CROWD_CONTROL,
+            tags: [this.TAGS.STUNNED]
         }
     }
 
-    static slowed(amount, duration = 2000){
+    static slowed(amount, duration = 2000, tier = 1){
+        const slow = clamp(0, amount*(1 + 0.1*(tier - 1)), 1)
         return {
-            id: "slowed", duration, category: this.CATEGORIES.DEBUFF,
+            id: "slowed", tier, duration, category: this.CATEGORIES.NERF,
             family: this.FAMILIES.CROWD_CONTROL, tags: [this.TAGS.SLOWED],
-            modifiers: { speed: { multiply: 1 - clamp(0, amount, 1), tag: this.TAGS.SLOWED } }
+            modifiers: { speed: { multiply: 1 - slow, tag: this.TAGS.SLOWED } }
         }
     }
 
-    static burning(dps, damageType, duration = 3000, interval = 1000){
+    static burning(dps, damageType, duration = 3000, interval = 1000, tier = 1){
         return {
-            id: "burning", duration, category: this.CATEGORIES.DEBUFF,
+            id: "burning", tier, duration, category: this.CATEGORIES.NERF,
             family: this.FAMILIES.BURN, tags: [this.TAGS.BURNING],
-            damageOverTime: { damage: dps, type: damageType, interval }
+            damageOverTime: { damage: dps*(1 + 0.15*(tier - 1)), type: damageType, interval }
         }
     }
 
-    static berserk(duration = 5000){
-        return new Effect({
-            id: "berserk", duration, category: this.CATEGORIES.BUFF,
-            tags: [this.TAGS.BERSERK],
-            modifiers: {
-                attackSpeed: { percent: 0.5 },
-                damage: { percent: 0.25 },
-                speed: { percent: 0.2 }
-            }
-        })
-    }
-
-    constructor({ id, category, family, duration, tags = [], modifiers = {}, damageOverTime = null }){
+    constructor({ id, tier, category, family, duration, tags = [], modifiers = {}, damageOverTime = null }){
+        this._tier = Effect.tier(tier)
         this._id = id
         this._category = category
         this._family = family
@@ -88,6 +89,7 @@ class Effect {
     }
 
     get id(){ return this._id }
+    get tier(){ return this._tier }
     get category(){ return this._category }
     get family(){ return this._family }
     get ttl(){ return this._ttl }

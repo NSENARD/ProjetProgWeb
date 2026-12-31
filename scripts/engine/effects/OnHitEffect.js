@@ -4,13 +4,14 @@
 class OnHitEffect {
 
     static burn({
+        tier = 1,
         duration,
         burnDuration,
         dps,
         damageType,
         interval
     }){
-        const burn = Effect.burning(dps, damageType, burnDuration, interval)
+        const burn = Effect.burning(dps, damageType, burnDuration, interval, tier)
         burn.id = `burning-${damageType}`
         return new OnHitEffect(duration, burn)
     }

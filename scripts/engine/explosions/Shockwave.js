@@ -43,7 +43,7 @@ class Shockwave {
     }
 
     tryHit(entity){
-        if(!this._canHit || this._hitIds.has(entity.id)) return false
+        if(!this._canHit || !entity.isActive || this._hitIds.has(entity.id)) return false
         if(!detectCircleCollision(this.circle, entity.hitbox)) return false
         for(const effect of this.onHitEffects) entity.addEffect(new Effect(effect))
         this._hitIds.add(entity.id)

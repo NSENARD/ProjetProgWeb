@@ -35,6 +35,8 @@ class Player extends ArmedEntity {
         bulletSpeed: 600,
         bulletSize: 1,
         bulletRange: 300,
+
+        luck: 0,
     })
     
     // Écrit à la main par Baha Zlitni, ajusté par Senard Noé
@@ -145,6 +147,9 @@ class Player extends ArmedEntity {
             y: 0.5
         })
 
+        const laserEvents = this._mainLaserSource.events
+        laserEvents.addEventListener("exhausted", () => this.emit("main-laser-exhausted"))
+
         this.addDamageSource(this._mainBulletSource)
         this.addDamageSource(this._mainLaserSource)
         this.addDamageSource(this._leftRocketSource)
@@ -155,44 +160,14 @@ class Player extends ArmedEntity {
         this._obstaclesDestroyed = 0
         this._damageReceived = 0
 
-        // Compétence ultime suggérée par Senard Noé et Selim Boudehane
         this._ultimate = {
             id: "ascension",
             name: "Ascension",
-
-            cooldown: 60000,
+            castWhileControlled: true,
+            cleanseOnCast: true,
             remainingCooldown: 0,
             abilityHasteUponUsage: 0,
-            manaConsumption: 100,
-
-            effect: {
-                id: "ascension",
-                tags: [Effect.TAGS.IMMUNE_TO_CROWD_CONTROL],
-                duration: 15000,
-
-                modifiers: {
-                    power:                { percent: 0.10 },
-                    damage:               { percent: 0.10 },
-                    speed:                { percent: 0.10 },
-                    abilityHaste:         { percent: 0.10 },
-                    criticalChance:       { add: 0.15 },
-                    criticalDamage:       { add: 0.15 },
-                    lambda:               { add: -200 },
-                    bulletCount:          { add: 1 },
-                    bulletRange:          { add: 100 },
-                    bulletSpeed:          { add: 100 },
-                    magicPenetration:     { add: 0.10 },
-                    flatMagicPenetration: { add: 20 },
-                    armorPenetration:     { add: 0.10 },
-                    lethality:            { add: 15 },
-                    slowResistance:       { add: 15 },
-                    size:                 { multiply: 0.75 },
-                    attackSpeed:          { percent: 0.20 }
-                }
-            }
         }
-
-
 
         this._skin = Object.hasOwn(Player.TRAILS, skin) ? skin : "interceptor"
         const { engines, wing: [wingX, wingY] } = Player.TRAILS[this.skin]
@@ -210,6 +185,46 @@ class Player extends ArmedEntity {
         }
     }
 
+    get ultimateTier(){ return Effect.tier(Math.ceil(this.level/5)) }
+
+    // Ascension gagne un palier tous les cinq niveaux.
+    get ultimate(){
+        const tier = this.ultimateTier
+        const bonus = tier - 1
+        return {
+            ...this._ultimate,
+            tier,
+            cooldown: 60000 - bonus*2500,
+            manaConsumption: 100 + bonus*10,
+            effect: {
+                id: this._ultimate.id,
+                tier,
+                category: Effect.CATEGORIES.BUFF,
+                family: Effect.FAMILIES.IMMUNITY,
+                tags: [Effect.TAGS.IMMUNE_TO_CROWD_CONTROL],
+                duration: 10000 + bonus*1250,
+                modifiers: {
+                    power:                { percent: 0.10 + 0.05*bonus },
+                    damage:               { percent: 0.10 + 0.05*bonus },
+                    speed:                { percent: 0.10 + 0.02*bonus },
+                    abilityHaste:         { add: 5*tier },
+                    criticalChance:       { add: 0.15 + 0.025*bonus },
+                    criticalDamage:       { add: 0.15 + 0.05*bonus },
+                    bulletCount:          { add: 1 },
+                    bulletRange:          { add: 100 + 25*bonus },
+                    bulletSpeed:          { add: 100 + 25*bonus },
+                    magicPenetration:     { add: 0.10 },
+                    flatMagicPenetration: { add: 20 },
+                    armorPenetration:     { add: 0.10 },
+                    lethality:            { add: 15 },
+                    slowResistance:       { add: 15 },
+                    size:                 { multiply: 0.75 },
+                    attackSpeed:          { percent: 0.20 + 0.05*bonus }
+                }
+            }
+        }
+    }
+
     // Écrit à la main par Senard Noé
     get levelOneStats(){ return Player.STATS }
     get growthStats(){ return Player.GROWTH }
@@ -222,17 +237,17 @@ class Player extends ArmedEntity {
 
     // Écrit à la main par Senard Noé
     addDamageDealt(damage){ 
-        if(!this.isAlive) return
+        if(!this.isActive) return
         this._damageDealt += Math.max(0, damage)
     }
     // Écrit à la main par Senard Noé
     addDistanceTraveled(distance){ 
-        if(!this.isAlive) return
+        if(!this.isActive) return
         this._distanceTraveled += Math.max(0, distance)
     }
     // Écrit à la main par Senard Noé
     addObstaclesDestroyed(n){ 
-        if(!this.isAlive) return
+        if(!this.isActive) return
         this._obstaclesDestroyed += Math.max(0, n)
     }
     // Écrit à la main par Senard Noé
@@ -251,7 +266,7 @@ class Player extends ArmedEntity {
         this._level = clamp(1, level, Player.LEVEL_CAP)
         this.baseStats = Player.getStatsAtLevel(this.level)
 
-        if (this.isAlive){
+        if (this.isActive){
             const newMaxHp = this.effectiveStats.maxHp ?? 0
             const newMaxMana = this.effectiveStats.maxMana ?? 0
             this._hp.amount += newMaxHp - oldMaxHp
@@ -261,14 +276,14 @@ class Player extends ArmedEntity {
 
     // Écrit à la main par Baha Zlitni
     levelUp(){
-        if(this.isMaxLevel) return false
+        if(!this.isActive || this.isMaxLevel) return false
         this.level += 1
         return true
     }
 
     // Écrit à la main par Baha Zlitni
     gainXP(xp){
-        if (xp <= 0 || this.isMaxLevel) return 0
+        if (!this.isActive || xp <= 0 || this.isMaxLevel) return 0
 
         const previousLevel = this.level
 
@@ -321,7 +336,7 @@ class Player extends ArmedEntity {
     // Écrit à la main par Baha Zlitni
     get ultimateCooldown(){
         const multiplier = Game.abilityHasteMultiplier(this._ultimate.abilityHasteUponUsage)
-        return multiplier*this._ultimate.cooldown
+        return multiplier*this.ultimate.cooldown
     }
 
     static cooldownProgress(total, remaining){
@@ -341,33 +356,37 @@ class Player extends ArmedEntity {
 
     // Écrit à la main par Baha Zlitni
     useUltimate(){
-        if(this.remainingCooldownR > 0 || this.mana < this._ultimate.manaConsumption) return false
+        const ultimate = this.ultimate
+        if(
+            !this.canCastAbility(ultimate)
+            || this.remainingCooldownR > 0
+            || this.mana < ultimate.manaConsumption
+        ) return { used: false, cleansed: false }
 
-        const effect = this._ultimate.effect
+        const cleansed = ultimate.cleanseOnCast ? this.cleanse() : false
+
+        const { effect, manaConsumption } = ultimate
+        const { tier, duration } = effect
+        const weaponBuff = { tier, duration, category: Effect.CATEGORIES.BUFF, family: Effect.FAMILIES.MODIFIER }
+
+        // Figer le délai avant d'appliquer le bonus de hâte d'Ascension.
+        this._ultimate.abilityHasteUponUsage = this.effectiveStats.abilityHaste
+        this._ultimate.remainingCooldown = this.ultimateCooldown
 
         // Joueur
-        this.addEffect(new Effect({
-            id: effect.id,
-            category: Effect.CATEGORIES.BUFF,
-            family: Effect.FAMILIES.IMMUNITY,
-            duration: effect.duration,
-            tags: effect.tags,
-            modifiers: effect.modifiers
-        }))
+        this.addEffect(new Effect(effect))
 
         // Balle
         this._mainBulletSource.addEffect(new Effect({
+            ...weaponBuff,
             id: "ascension-bullet",
-            category: Effect.CATEGORIES.BUFF,
-            duration: effect.duration,
-            tags: [],
             modifiers: {
-                damage: { percent: 0.10 }
+                damageMultiplier: { percent: 0.025*(tier - 1) }
             },
         }))
 
         this._mainBulletSource.addOnHitEffect(OnHitEffect.burn({
-            duration: effect.duration,
+            tier, duration,
             dps: this.effectiveStats.damage*0.05,
             damageType: "physical",
             burnDuration: 750,
@@ -376,30 +395,23 @@ class Player extends ArmedEntity {
 
         // Laser
         this._mainLaserSource.addEffect(new Effect({
+            ...weaponBuff,
             id: "ascension-laser",
-            category: Effect.CATEGORIES.BUFF,
-            duration: effect.duration,
-            tags: [],
             modifiers: {
-                power: { percent: 0.10 },
-                lambda: { add: -200 }
+                power: effect.modifiers.power,
+                lambda: { add: -200 - 10*(tier - 1) }
             }
         }))
 
         // Roquettes
         for(const rocketSource of [this._leftRocketSource, this._rightRocketSource]){
             rocketSource.addEffect(new Effect({
+                ...weaponBuff,
                 id: "ascension-rocket",
-                category: Effect.CATEGORIES.BUFF,
-                duration: effect.duration,
-                tags: [],
-                modifiers: {
-                    power: { percent: 0.10 },
-                    abilityHaste: { percent: 0.10 }
-                }
+                modifiers: { power: effect.modifiers.power }
             }))
             rocketSource.addOnHitEffect(OnHitEffect.burn({
-                duration: effect.duration,
+                tier, duration,
                 dps: this.effectiveStats.power*0.1,
                 damageType: "magic",
                 burnDuration: 2000,
@@ -407,15 +419,10 @@ class Player extends ArmedEntity {
             }))
         }
 
+        this.spendMana(manaConsumption)
+        this.emit("ultimate-used")
 
-
-        this._ultimate.abilityHasteUponUsage = this.effectiveStats.abilityHaste ?? 0
-        this._ultimate.remainingCooldown = this.ultimateCooldown
-
-        this.cleanse()
-        this.spendMana(this._ultimate.manaConsumption)
-
-        return true
+        return { used: true, cleansed }
     }
 
     // Écrit à la main par Senard Noé
@@ -424,21 +431,15 @@ class Player extends ArmedEntity {
     }
 
     // Écrit à la main par Senard Noé et Baha Zlitni
-    update(dt){
-        super.update(dt)
+    updateActive(dt){
+        super.updateActive(dt)
         this._ultimate.remainingCooldown -= Math.min(this._ultimate.remainingCooldown, dt)
         this.updateSprite()
     }
 
     // Écrit à la main par Baha Zlitni
     get isAscended(){ return this.hasEffect("ascension") }
-    get engineDisabled(){
-        return this.isRemoved 
-            || !this.isAlive 
-            || this.isSuppressed 
-            || this.isStunned 
-            || this.isRooted
-    }
+    get engineDisabled(){ return !this.canMove }
 
     // Écrit à la main par Baha Zlitni (valeurs ajustées par ChatGPT)
     wingTrailProps(side){

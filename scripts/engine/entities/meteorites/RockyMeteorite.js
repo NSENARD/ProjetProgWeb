@@ -27,6 +27,8 @@ class RockyMeteorite extends Meteorite {
         stats.damage *= size ** 1.5 * (1 + 0.10 * n)
     }
 
+    drop(luck){ return this.isDebris ? false : super.drop(luck) }
+
     // Valeurs ajustées par ChatGPT
     get emission(){
         return [

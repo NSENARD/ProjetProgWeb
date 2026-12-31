@@ -84,6 +84,69 @@ const FIRE_FRAMES = [
     ]
 ]
 
+// Fourni par ChatGPT. Préparer les images une seule fois pour garder les pixels nets en rotation.
+const PROJECTILE_FIRE_FRAMES = [
+    [
+        "...1221...",
+        "..233332..",
+        ".123..321.",
+        ".23....32.",
+        "123....21.",
+        "13......2.",
+        "12......21",
+        ".2.......1",
+        ".21.......",
+        "..1.....2.",
+        "..........",
+        ".2........",
+        ".........."
+    ],
+    [
+        "...1221...",
+        "..233332..",
+        ".123..321.",
+        ".23....32.",
+        ".12....321",
+        ".2......31",
+        "12......21",
+        "1.......2.",
+        ".......12.",
+        ".2......21",
+        ".........1",
+        "..........",
+        "........2."
+    ],
+    [
+        "...1221...",
+        "..233332..",
+        ".123..321.",
+        ".23....32.",
+        ".32....21.",
+        ".2......21",
+        "12......12",
+        "2........2",
+        "1........1",
+        "..........",
+        "..2.....1.",
+        "..........",
+        "1........."
+    ]
+].map(pattern => {
+    const canvas = document.createElement("canvas")
+    canvas.width = pattern[0].length
+    canvas.height = pattern.length
+    const ctx = canvas.getContext("2d")
+    for(let y = 0; y < canvas.height; y++){
+        for(let x = 0; x < canvas.width; x++){
+            const color = FIRE_PALETTE[pattern[y][x]]
+            if(!color) continue
+            ctx.fillStyle = color
+            ctx.fillRect(x, y, 1, 1)
+        }
+    }
+    return canvas
+})
+
 // Suggéré par Senard Noé avec l'aide de l'IA
 const STUN_PALETTE = [
     null,
@@ -144,7 +207,7 @@ function drawPixelCircle(ctx, x, y, radius, thickness = radius){
 // Écrit à la main par Baha Zlitni
 function drawHPBar(ctx, entity){
     if (!(entity instanceof DamageableEntity)) return
-    if (!entity.isAlive) return
+    if (!entity.isActive) return
 
     const ratio = entity.hpPercentage
 
@@ -279,7 +342,25 @@ function drawPixelFlame(
 }
 
 // Fourni par ChatGPT
+function drawProjectileFire(ctx, projectile, time){
+    const frame = Math.floor(time/75) % PROJECTILE_FIRE_FRAMES.length
+    const flame = PROJECTILE_FIRE_FRAMES[frame]
+    const width = Math.round(projectile.width + 4*projectile.size)
+    const height = Math.round(width*flame.height/flame.width)
+
+    // La flamme enveloppe la pointe et s'étire vers l'arrière le long des flancs.
+    const nose = Math.round(projectile.height/2)
+    ctx.save()
+    ctx.translate(Math.round(projectile.x), Math.round(projectile.y))
+    ctx.rotate(projectile.angle)
+    ctx.drawImage(flame, -Math.round(width/2), -nose - Math.round(width*0.2), width, height)
+    ctx.restore()
+}
+
+// Fourni par ChatGPT
 function drawBurningEffect(ctx, entity, time){
+    if(entity instanceof Projectile) return drawProjectileFire(ctx, entity, time)
+
     const { x, y, width: w, height: h } = entity
 
     const frame = Math.floor(time/110)
@@ -316,6 +397,52 @@ function drawBurningEffect(ctx, entity, time){
         )
     }
 
+    ctx.restore()
+}
+
+const GOLD_BARRIER = { color: "#FFB51F", highlight: "#FFF6A4" }
+const PURPLE_BARRIER = { color: "#A153FF", highlight: "#F1BCFF" }
+
+// Fourni par ChatGPT
+function drawBarrierEffect(ctx, entity, time, { color, highlight }, offset = 0){
+    const x = Math.round(entity.x)
+    const y = Math.round(entity.y)
+    const radius = 2*Math.ceil(Math.max(entity.width, entity.height)/4) + 8 + offset
+    const phase = time/650 + (offset ? Math.PI/2 : 0)
+
+    ctx.save()
+
+    // Le halo se concentre sur le bord pour garder le sprite lisible.
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, radius + 4)
+    glow.addColorStop(0, color + "00")
+    glow.addColorStop(0.55, color + "11")
+    glow.addColorStop((radius - 1)/(radius + 4), color + "99")
+    glow.addColorStop(1, color + "00")
+    ctx.globalAlpha = 0.85 + 0.15*Math.sin(phase*2)
+    ctx.fillStyle = glow
+    drawPixelCircle(ctx, x, y, radius + 4)
+
+    const rim = ctx.createLinearGradient(x, y - radius, x, y + radius)
+    rim.addColorStop(0, highlight)
+    rim.addColorStop(0.45, color)
+    rim.addColorStop(0.8, color)
+    rim.addColorStop(1, highlight)
+    ctx.globalAlpha = 1
+    ctx.fillStyle = rim
+    drawPixelCircle(ctx, x, y, radius, 2)
+
+    // Deux éclats suivent le contour sur la grille de pixels.
+    for(let i = 0; i < 2; i++){
+        const angle = phase + i*Math.PI
+        const sx = x + Math.round((radius - 1)*Math.cos(angle))
+        const sy = y + Math.round((radius - 1)*Math.sin(angle))
+        const size = 2 + Math.round(1 + Math.sin(3*angle))
+        ctx.fillStyle = highlight
+        ctx.fillRect(sx - size, sy - 1, 2*size, 2)
+        ctx.fillRect(sx - 1, sy - size, 2, 2*size)
+        ctx.fillStyle = "#FFFFFF"
+        ctx.fillRect(sx - 1, sy - 1, 2, 2)
+    }
     ctx.restore()
 }
 

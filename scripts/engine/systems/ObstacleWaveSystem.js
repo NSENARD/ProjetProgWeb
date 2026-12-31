@@ -1,4 +1,4 @@
-// scripts/engine/ObstacleWaveSystem.js
+// scripts/engine/systems/ObstacleWaveSystem.js
 
 // Écrit à la main par Baha Zlitni
 class ObstacleWaveSystem {
@@ -38,7 +38,7 @@ class ObstacleWaveSystem {
     }
     get count(){ 
         return Math.min(
-            ObstacleWaveSystem.MIN_COUNT_PER_WAVE + (this._level - 1)*5, 
+            ObstacleWaveSystem.MIN_COUNT_PER_WAVE + this._level**2, 
             ObstacleWaveSystem.MAX_COUNT_PER_WAVE
         ) 
     }

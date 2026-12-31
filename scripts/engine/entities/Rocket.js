@@ -150,16 +150,11 @@ class Rocket extends Projectile {
     }
 
     // Écrit à la main par Baha Zlitni (Assisté par l'IA)
-    update(dt, entities){
-        super.update(dt)
-
-        if(this.isExpired) return
+    updateActive(dt, entities){
+        super.updateActive(dt)
 
         // Calculer la durée du vol.
         const seconds = Math.min(dt/1000, this.remainingFuel/this.fuelConsumption)
-
-        // Consommer le carburant.
-        this._remainingFuel = Math.max(0, this.remainingFuel - this.fuelConsumption*seconds)
 
         // Accélérer la roquette.
         const initialSpeed = this.speed
@@ -182,6 +177,9 @@ class Rocket extends Projectile {
         const targetDistance = this.steer(seconds)
 
         this.move(Math.min(distance, targetDistance))
+
+        // Consommer le carburant après le dernier déplacement guidé.
+        this._remainingFuel = Math.max(0, this.remainingFuel - this.fuelConsumption*seconds)
     }
 
     // Écrit à la main par Baha Zlitni (Valeurs ajustées par ChatGPT)
@@ -190,7 +188,7 @@ class Rocket extends Projectile {
         const ignition = Math.exp(-10*this.age/1000)
         const fuel = clamp(0, this.percentage/0.15, 1)
         return {
-            frequency: this.isRemoved || this.isExpired ? 0 : fuel*(60 + 70*speed),
+            frequency: this.isActive ? fuel*(60 + 70*speed) : 0,
             spread: (10 + 45*ignition)*Math.PI/180,
             exhaustSpeed: [150 + 65*speed, 250 + 150*speed],
             lifetime: [135 + 35*speed, 205 + 75*speed],

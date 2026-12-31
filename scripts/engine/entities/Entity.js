@@ -24,7 +24,7 @@ class Entity extends GameObject {
     }
 
     canCollideWith(entity){
-        return this !== entity && !this.isGhosted && !entity.isGhosted
+        return this !== entity && this.isActive && entity.isActive && !this.isGhosted && !entity.isGhosted
     }
 
     set x(value){ this._x = value }
@@ -124,8 +124,8 @@ class Entity extends GameObject {
 
     // Temps de simulation écoulé en millisecondes, compte tenu des pauses et du facteur de vitesse du jeu.
     get age(){ return this._age }
-    update(dt){
-        super.update(dt)
+    updateActive(dt){
+        super.updateActive(dt)
         this._age += dt
     }
 }

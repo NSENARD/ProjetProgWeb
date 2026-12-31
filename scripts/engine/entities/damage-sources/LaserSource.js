@@ -65,7 +65,7 @@ class LaserSource extends DamageSource {
 
     get beamLength(){ return this._beamLength }
     get isExhausted(){ return this._isExhausted }
-    get isActive(){ return this._isActivated && !this._isExhausted }
+    get isActivated(){ return this._isActivated && !this._isExhausted && this.canAttack }
     get power(){
         const parentPower = this.parent.effectiveStats.power ?? 0
         const localPower = this.effectiveStats.power ?? 0
@@ -82,11 +82,22 @@ class LaserSource extends DamageSource {
         )
     }
 
+    // Reward for destroying objects with lasers :)
+    get luck(){ return 20 + this.parent.luck }
+
+
     activate(){ this._isActivated = true }
     disactivate(){ this._isActivated = false }
 
+    exhaust(){
+        if(this._isExhausted) return
+        this._isExhausted = true
+        this.emit("exhausted")
+    }
+
     fire(dt, entities, applyDamage){
-        if(!this.isActive || this.dps === 0) return
+        if(!this.isActivated || this.dps === 0) return
+        if(this.parent.mana === 0) return this.exhaust()
 
         const manaConsumption = this.effectiveStats.manaConsumption
         const manaSpent = Math.min(manaConsumption*dt/1000, this.parent.mana ?? 0)
@@ -99,12 +110,7 @@ class LaserSource extends DamageSource {
         const ray = this.ray
         for(const entity of entities){
             // Cibler uniquement les entités susceptibles de subir des dégâts.
-            if(!(entity instanceof DamageableEntity)) 
-                continue
-
-            // Ignorer les entités mortes.
-            if(!entity.isAlive) 
-                continue
+            if(!(entity instanceof DamageableEntity) || !entity.isActive) continue
 
             // Ignorer l'entité parente.
             if(entity === this.parent) 
@@ -125,17 +131,18 @@ class LaserSource extends DamageSource {
             applyDamage(this, target, this.dps*activeDt, "magic")
 
         this.parent.spendMana(manaSpent)
-        this._isExhausted = this.parent.mana === 0
+        if(this.parent.mana === 0) this.exhaust()
     }
 
-    update(dt){
-        super.update(dt)
-        this._isExhausted = this._isExhausted && this.parent.mana < this.exhaustionThreshold
+    updateActive(dt){
+        super.updateActive(dt)
+        if(this._isExhausted && this.parent.mana >= this.exhaustionThreshold)
+            this._isExhausted = false
     }
 
     // Écrit à la main par Baha Zlitni
     render(ctx){
-        if(!this.isActive) return
+        if(!this.isActivated) return
 
         const { x, y, vector } = this.ray
         const [vx, vy] = vector

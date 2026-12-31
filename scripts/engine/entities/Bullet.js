@@ -45,10 +45,8 @@ class Bullet extends Projectile {
         return this.remainingRange <= 0
     }
 
-    update(dt){
-        super.update(dt)
-
-        if (this.isExpired) return
+    updateActive(dt){
+        super.updateActive(dt)
 
         const distance = Math.min(
             this.speed*dt/1000,

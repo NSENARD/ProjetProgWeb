@@ -148,10 +148,8 @@ class HUD {
             this.waveLevelCounter.innerText = `WAVE ${e.detail.level}`
         })
 
-
-        events.addEventListener("entity-destroyed", e => {
-
-            this.obstaclesDestroyedCounter.innerText = Math.round(e.detail.obstaclesDestroyed)
+        events.addEventListener("obstacle-destroyed", e => {
+            this.obstaclesDestroyedCounter.innerText = e.detail.obstaclesDestroyed
         })
 
         events.addEventListener("damage-dealt", e => {
@@ -223,16 +221,16 @@ class HUD {
         const player = this.player
 
         // Créer les éléments d'affichage qui manquent pour les effets actifs.
-        for(const [id, effect] of player.effects){
+        for(const effect of player.effects){
             if(effect.isExpired) continue
 
-            if(!this._effectsElements.has(id))
-                this.createEffectElement(id)
+            if(!this._effectsElements.has(effect.id))
+                this.createEffectElement(effect.id)
         }
 
         // Mettre à jour ou supprimer les éléments d'affichage des effets existants.
         for(const [id, element] of this._effectsElements){
-            const effect = player.effects.get(id)
+            const effect = player.getEffect(id)
 
             if(!effect || effect.isExpired){
                 this.removeEffectElement(id)
