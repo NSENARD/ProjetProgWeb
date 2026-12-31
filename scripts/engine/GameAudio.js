@@ -207,10 +207,10 @@ class GameAudio {
         if(target instanceof RockyMeteorite){
             // TODO
             if(isCritical){
-
+                this.playSfx("bullet/hits/rocky-meteorite.mp3")
             }
             else {
-
+                this.playSfx("bullet/hits/rocky-meteorite.mp3")
             }
         }
         else if(target instanceof VolcanicMeteorite){

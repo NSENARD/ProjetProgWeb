@@ -1,6 +1,6 @@
 // scripts/engine/entities/meteorites/Meteorite.js
 
-// Écrit à la main par Senard Noé et … 
+// Écrit à la main par Senard Noé et Baha Zlitni (Assisté par l'IA pour les valeurs/formules)
 class Meteorite extends Obstacle {
     static DEFAULT_SIZE = 1
     static DEFAULT_WIDTH = 60
@@ -20,14 +20,11 @@ class Meteorite extends Obstacle {
         return new this.CLASSES[type](config)
     }
 
-    // Idée de Baha Zlitni. Valeurs ajustées par ChatGPT.
+    // Idée de Baha Zlitni. Valeurs/formules ajustées par ChatGPT.
     static getBaseStats(size = this.DEFAULT_SIZE, level = 1){
-        if (size <= 0) throw new RangeError("Meteorite size must be positive.")
-        if (level < 1) throw new RangeError("Meteorite level must be a positive integer.")
-
         const base = this.STATS
         const n = level - 1
-        const mass = size ** 1.5
+        const mass = size**1.5
 
         const stats = {
             ...base,

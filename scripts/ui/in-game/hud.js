@@ -56,20 +56,25 @@ class HUD {
         const dom = document.createElement("div")
         const ttlBar = document.createElement("div")
         const progressBar = document.createElement("div")
+        const imgContainer = document.createElement("div")
         const img = document.createElement("img")
+        const tierSpan = document.createElement("span")
 
         img.src = `./assets/images/effects/${id}-effect.png`
 
         dom.setAttribute("class", "player-effect-container")
         ttlBar.setAttribute("class", "player-effect-ttl-bar")
-        img.setAttribute("class", "player-effect-img")
         progressBar.setAttribute("class", "player-effect-ttl-bar-progress")
+        tierSpan.setAttribute("class", "player-effect-tier-text")
+        imgContainer.setAttribute("class", "player-effect-img-container")
 
-        this._effectsElements.set(id, { dom, progressBar })
+        this._effectsElements.set(id, { dom, img, progressBar, tierSpan })
 
         ttlBar.appendChild(progressBar)
+        imgContainer.appendChild(img)
+        imgContainer.appendChild(tierSpan)
         dom.appendChild(ttlBar)
-        dom.appendChild(img)
+        dom.appendChild(imgContainer)
         this.effectsQueue.appendChild(dom)
     }
 
@@ -238,6 +243,11 @@ class HUD {
             }
 
             element.progressBar.style.width = `${effect.progress*100}%`
+            element.tierSpan.innerText = effect.roman
+            
+            const color = effect.color
+            element.tierSpan.style.color = color
+            element.tierSpan.style.borderColor = color
         }
     }
 

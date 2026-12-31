@@ -2,6 +2,9 @@
 
 // Écrit à la main par Baha Zlitni
 class Effect {
+    static ROMAN = ["I", "II", "III", "IV", "V"]
+    static COLORS = ["#D5D9E0", "#54B8FF", "#FF6262", "#C77DFF", "#FFD447"]
+
     static TAGS = Object.freeze({
         INVULNERABLE: "invulnerable",
         GHOSTED: "ghosted",
@@ -90,6 +93,8 @@ class Effect {
 
     get id(){ return this._id }
     get tier(){ return this._tier }
+    get roman(){ return Effect.ROMAN[this.tier - 1] }
+    get color(){ return Effect.COLORS[this.tier - 1] }
     get category(){ return this._category }
     get family(){ return this._family }
     get ttl(){ return this._ttl }

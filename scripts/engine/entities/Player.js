@@ -36,7 +36,7 @@ class Player extends ArmedEntity {
         bulletSize: 1,
         bulletRange: 300,
 
-        luck: 0,
+        luck: Infinity,
     })
     
     // Écrit à la main par Baha Zlitni, ajusté par Senard Noé
@@ -501,4 +501,6 @@ class Player extends ArmedEntity {
             color
         }
     }
+
+    get isCollector(){ return true }
 }

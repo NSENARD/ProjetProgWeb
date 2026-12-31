@@ -15,6 +15,7 @@ class VolcanicMeteorite extends Meteorite {
         explosionRadius: 100,
     }
 
+    // Les météorites volcaniques ne prennent pas des dégats de brulures! C'est logique :)
     static getBaseTags(){ return [Effect.TAGS.IMMUNE_TO_BURN_DAMAGE] }
 
     // Idée de Baha Zlitni. Valeurs ajustées par ChatGPT.

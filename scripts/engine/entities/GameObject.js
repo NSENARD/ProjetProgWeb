@@ -167,6 +167,8 @@ class GameObject {
     get isSilenced(){ return this.hasEffectTag(Effect.TAGS.SILENCED) }
     get isDisarmed(){ return this.hasEffectTag(Effect.TAGS.DISARMED) }
 
+    get isCollector(){ return false }
+
     // La suppression ignore l'immunité aux effets de contrôle !
     get isSuppressed(){ return this.hasEffectTag(Effect.TAGS.SUPPRESSED) }
 

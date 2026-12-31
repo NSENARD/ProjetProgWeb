@@ -5,8 +5,6 @@
 // sans utiliser l'IA
 class DropItem extends Entity {
     static WIDTH = 32
-    static ROMAN = ["I", "II", "III", "IV", "V"]
-    static COLORS = ["#D5D9E0", "#54B8FF", "#FF6262", "#C77DFF", "#FFD447"]
     static TIER_FONT_SIZE = 11
 
     static FLICKER_FREQUENCY = 3
@@ -38,8 +36,8 @@ class DropItem extends Entity {
     get angle(){ return -Math.PI/2 }
     get tier(){ return this._tier }
     get category(){ return this._category }
-    get roman(){ return DropItem.ROMAN[this.tier - 1] ?? "??" }
-    get color(){ return DropItem.COLORS[this.tier - 1] ?? "#FFFFFF" }
+    get roman(){ return Effect.ROMAN[this.tier - 1] ?? "??" }
+    get color(){ return Effect.COLORS[this.tier - 1] ?? "#FFFFFF" }
 
     // Ca l'air IA, mais c'est fait entièrement à la main.
     get opacity(){

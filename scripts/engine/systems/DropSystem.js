@@ -1,6 +1,6 @@
 // scripts/engine/systems/DropSystem.js
 
-// Écrit à la main par Senard Noé, relu/modifié par Baha Zlitni. Valeurs proposées par l'IA.
+// Écrit à la main par Senard Noé, relu/modifié par Baha Zlitni. Valeurs ajustées par Baha + l'IA.
 class DropSystem {
     static LUCK_SENTINEL = 100
     static REFERENCE_TIER_PROBABILITIES = [0.5, 0.25, 0.15, 0.075, 0.025] // luck = 0
@@ -138,7 +138,7 @@ class DropSystem {
         return {
             id: "fortuned", tier, duration: 7500 + 2500*tier,
             category: Effect.CATEGORIES.BUFF, family: Effect.FAMILIES.MODIFIER,
-            tags: [], modifiers: { luck: { add: 50 + tier*25, percent: 0.1*tier } }
+            tags: [], modifiers: { luck: { add: 20*tier } }
         }
     }
 
@@ -196,7 +196,7 @@ class DropSystem {
         return {
             id: "misfortuned", tier, duration: 7500 + 2500*tier,
             category: Effect.CATEGORIES.NERF, family: Effect.FAMILIES.MODIFIER,
-            tags: [], modifiers: { luck: { add: -50 - tier*25, percent: -0.1*tier } }
+            tags: [], modifiers: { luck: { add: -20*tier } }
         }
     }
 
@@ -222,13 +222,13 @@ class DropSystem {
     }
 
     handleItemsCollection(){
-        const collector = this._game.player
-        if(!collector?.isActive) return
-
-        for(const item of this._items){
-            if(!Entity.detectCollision(collector, item)) continue
-            collector.addEffect(new Effect(DropSystem.randomEffect(item.category, item.tier)))
-            item.remove()
+        for(const collector of this._game.entities){
+            if(!collector.isActive || !collector.isCollector) continue
+            for(const item of this._items){
+                if(!Entity.detectCollision(collector, item)) continue
+                collector.addEffect(new Effect(DropSystem.randomEffect(item.category, item.tier)))
+                item.remove()
+            }
         }
     }
 
