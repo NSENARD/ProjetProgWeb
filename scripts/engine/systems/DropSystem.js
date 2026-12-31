@@ -138,7 +138,7 @@ class DropSystem {
         return {
             id: "fortuned", tier, duration: 7500 + 2500*tier,
             category: Effect.CATEGORIES.BUFF, family: Effect.FAMILIES.MODIFIER,
-            tags: [], modifiers: { luck: { add: 25 + tier*15, percent: 0.1*tier } }
+            tags: [], modifiers: { luck: { add: 50 + tier*25, percent: 0.1*tier } }
         }
     }
 
@@ -196,7 +196,7 @@ class DropSystem {
         return {
             id: "misfortuned", tier, duration: 7500 + 2500*tier,
             category: Effect.CATEGORIES.NERF, family: Effect.FAMILIES.MODIFIER,
-            tags: [], modifiers: { luck: { add: -25 - tier*15, percent: -0.1*tier } }
+            tags: [], modifiers: { luck: { add: -50 - tier*25, percent: -0.1*tier } }
         }
     }
 
